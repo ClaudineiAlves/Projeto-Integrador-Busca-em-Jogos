@@ -2,17 +2,18 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Compilar arquivo atual (gcc)",
+      "label": "Compilar projeto (gcc)",
       "type": "shell",
-      "command": "mkdir -p ${workspaceFolder}/build && gcc -Wall -Wextra -g \"${file}\" -o \"${workspaceFolder}/build/${fileBasenameNoExtension}\"",
+      "command": "mkdir -p ${workspaceFolder}/build && gcc -Wall -Wextra -g ${workspaceFolder}/src/*.c -I${workspaceFolder}/src -o ${workspaceFolder}/build/programa",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": ["$gcc"]
     },
     {
-      "label": "Compilar e executar arquivo atual",
+      "label": "Compilar e executar projeto",
       "type": "shell",
-      "command": "\"${workspaceFolder}/build/${fileBasenameNoExtension}\"",
-      "dependsOn": "Compilar arquivo atual (gcc)",
+      "command": "${workspaceFolder}/build/programa",
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": "Compilar projeto (gcc)",
       "presentation": { "focus": true, "panel": "dedicated" },
       "problemMatcher": []
     }

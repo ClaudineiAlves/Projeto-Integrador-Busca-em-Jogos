@@ -3,7 +3,7 @@
 Guia para os integrantes do grupo instalarem os programas, baixarem o projeto, trabalharem nele e enviarem as alterações, tudo sem usar o terminal. O código é escrito e compilado no **Code::Blocks** e enviado pelo **GitHub Desktop**.
 
 - **Repositório:** https://github.com/ClaudineiAlves/Projeto-Integrador-Busca-em-Jogos
-- **Projeto:** PED + IAC · A2 e Projeto Integrador: resolução de jogos com busca
+- **Projeto:** PED + IAC · Projeto Integrador simplificado (A2): A* no labirinto
 
 > 💡 Resumo do dia a dia: **Fetch origin / Pull origin antes de começar → programar no Code::Blocks e salvar → marcar os arquivos + Commit to main → Pull origin → Push origin.**
 
@@ -69,29 +69,31 @@ O Code::Blocks é onde vocês escrevem e compilam o código, e o GitHub Desktop 
 ### 3.1 Onde cada coisa fica
 ```
 Projeto-Integrador-Busca-em-Jogos/   ← a pasta clonada
-├── src/           → o arquivo .c da entrega: é aqui que vocês programam
-├── testes/        → instâncias de teste (fácil → difícil) e resultados
-├── relatorio/     → relatórios em PDF (A2 e PI)
+├── src/           → main.c + bibliotecas .h: é aqui que vocês programam
+├── testes/        → cenários de teste (fácil → difícil) e resultados
+├── relatorio/     → relatório em PDF
 ├── apresentacao/  → roteiro e anotações para a apresentação
-├── enunciados/    → PDFs dos enunciados (não mexa)
+├── enunciados/    → PDFs dos enunciados; o da A2 é o vigente (não mexa)
 ├── .vscode/       → configuração de quem usa o VSCodium (não mexa)
 ├── README.md
 ├── guide_github.md
 └── .gitignore     → lista do que o Git deve ignorar
 ```
 
-A entrega exige **um único `.c`**, com todo o código nele e sem `.h` separados. Por isso não é preciso criar um projeto do Code::Blocks (`.cbp`): o arquivo compila sozinho, e o Code::Blocks abre o arquivo direto.
+O projeto tem **um único `.c`** (`src/main.c`). As outras partes são **bibliotecas `.h` de arquivo único** (como o `labirinto.h`): structs e funções ficam dentro do próprio `.h`, e o `main.c` inclui tudo com `#include`. Por isso **não é preciso criar um projeto do Code::Blocks** (`.cbp`): abra o `main.c` e compile direto.
+
+> ⚠️ Não crie `.c` novos. Uma função nova vai para o `.h` da parte certa, como `static inline`. Um segundo `.c` faria o F9 parar de funcionar (o Code::Blocks compila só o arquivo aberto e dá *undefined reference*).
 
 ### 3.2 Abrir, criar e compilar
-- **Abrir um arquivo:** **File → Open…** (`Ctrl+O`), entre na pasta clonada, depois em `src/`, e escolha o `.c`.
-- **Criar um arquivo novo:** **File → New → Empty file** (`Ctrl+Shift+N`) e salve (`Ctrl+S`) dentro de `src/`, com a extensão `.c`. Use nomes sem espaço e sem acento, por exemplo `resolve_jogo.c`.
-- **Compilar e executar:** **Build → Build and run** (`F9`). O Code::Blocks cria o executável (`.exe`) e o arquivo objeto (`.o`) ao lado do `.c`, dentro de `src/`. Eles não vão para o GitHub (veja o passo 3.3).
+- **Abrir o código:** **File → Open…** (`Ctrl+O`), entre na pasta clonada, depois em `src/`, e abra o `main.c` e os `.h` em que for mexer.
+- **Criar um arquivo novo:** **File → New → Empty file** (`Ctrl+Shift+N`) e salve (`Ctrl+S`) dentro de `src/`, com a extensão `.h`, e inclua no `main.c` (ou no `.h` que for usá-lo) com `#include "nome.h"`. Use nomes sem espaço e sem acento, por exemplo `fila_prioridade.h`.
+- **Compilar e executar:** com o `main.c` aberto e selecionado, **Build → Build and run** (`F9`). O Code::Blocks cria o executável (`.exe`) e o arquivo objeto (`.o`) ao lado do `main.c`, dentro de `src/`. Eles não vão para o GitHub (veja o passo 3.3).
 
 ### 3.3 O que vai e o que não vai para o GitHub
 
 | Arquivo | Vai para o GitHub? |
 |---|---|
-| Os `.c` de `src/` | Sim |
+| O `main.c` e os `.h` de `src/` | Sim |
 | Os arquivos de `testes/`, `relatorio/` e `apresentacao/` | Sim |
 | `.exe` e `.o`, gerados ao compilar | Não. O `.gitignore` já os ignora |
 | `bin/`, `obj/`, `.layout` e `.depend`, que aparecem se alguém criar um projeto do Code::Blocks | Não. O `.gitignore` já os ignora |
@@ -99,7 +101,7 @@ A entrega exige **um único `.c`**, com todo o código nele e sem `.h` separados
 
 Arquivos ignorados nem aparecem na aba **Changes**. Se aparecer ali algum outro arquivo gerado pelo Code::Blocks, deixe a caixinha dele desmarcada e avise o grupo.
 
-> No **Linux**, o executável sai sem extensão (por exemplo, `src/resolve_jogo`) e aparece na aba **Changes**. Deixe-o desmarcado.
+> No **Linux**, o executável sai sem extensão (`src/main`) e aparece na aba **Changes**. Deixe-o desmarcado.
 
 ### 3.4 Usando os dois programas juntos
 - **Salve antes de ir ao GitHub Desktop.** Ele só vê o que está salvo no disco. No Code::Blocks, **File → Save everything** (`Ctrl+Shift+S`) salva tudo. Aba com `*` no nome ainda tem alteração não salva.

@@ -2,15 +2,34 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Depurar arquivo atual (gdb)",
+      "name": "Depurar projeto (gdb)",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/build/${fileBasenameNoExtension}",
+      "program": "${workspaceFolder}/build/programa",
       "cwd": "${workspaceFolder}",
       "MIMode": "gdb",
       "miDebuggerPath": "/usr/bin/gdb",
       "externalConsole": false,
-      "preLaunchTask": "Compilar arquivo atual (gcc)"
+      "preLaunchTask": "Compilar projeto (gcc)"
+    },
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "cppdbg",
+      "request": "launch",
+      "args": [],
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "cwd": "/home/alves_reis/documents/data_programing/projects/Projeto-Integrador-Busca-em-Jogos/src",
+      "program": "/home/alves_reis/documents/data_programing/projects/Projeto-Integrador-Busca-em-Jogos/src/build/Debug/outDebug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
     }
   ]
 }
