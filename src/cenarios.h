@@ -45,6 +45,36 @@
  *    para o menu; devolver o cenário escolhido (validando o índice).
  *  - Conferir para cada cenário: entrada e saída não são parede; existe
  *    caminho (ou, se for o cenário "sem solução", que o programa avisa).
+ *
+ *  ---------------------------------------------------------------------------
+ *  Como funciona uma biblioteca só em .h (vale para todos os .h do projeto)
+ *  ---------------------------------------------------------------------------
+ *
+ *  Structs e funções ficam aqui mesmo, sem um .c separado. O main.c inclui
+ *  este arquivo com #include, e o compilador "cola" o conteúdo dentro dele.
+ *
+ *  static inline (usar em TODAS as funções deste arquivo)
+ *      static → a função é privada de cada .c que inclui o .h. Se dois .c
+ *               incluíssem uma função comum, o link daria "multiple
+ *               definition"; com static cada um tem a sua cópia.
+ *      inline → sugestão para o compilador colar o corpo da função onde ela
+ *               é chamada, em vez de fazer a chamada (bom para funções curtas
+ *               e muito usadas). É só sugestão: o resultado é o mesmo.
+ *      Juntos   também evitam o aviso "defined but not used" para funções
+ *               que o main.c não usar. Exige C99 ou mais novo (o GCC do
+ *               Code::Blocks já usa por padrão).
+ *
+ *  #ifndef / #define / #endif (include guard, no topo e no fim do arquivo)
+ *      Impede que o MESMO .c receba este arquivo duas vezes (ex.: astar.h e
+ *      main.c incluem estado.h). O static resolve outro problema: conflito
+ *      ENTRE .c diferentes.
+ *
+ *  Cuidado: variável global no .h
+ *      Uma variável "static" aqui também vira uma cópia por .c, e cada cópia
+ *      muda sozinha. Não guardar estado mutável (fila, visitados, contadores)
+ *      como global no .h: criar a struct em quem usa e passar um ponteiro
+ *      para as funções.
+ *      Ex.:  Visitados v;  visitados_iniciar(&v);
  * ============================================================================
  */
 

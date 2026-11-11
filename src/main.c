@@ -8,6 +8,17 @@
  *  No Code::Blocks basta abrir este arquivo e apertar F9: os .h entram pelos
  *  #include abaixo, sem precisar de projeto (.cbp).
  *
+ *  Como os .h entram aqui
+ *      Cada #include "x.h" cola o conteúdo de x.h neste arquivo antes de
+ *      compilar. Os include guards (#ifndef X_H) garantem que um .h incluído
+ *      por vários outros (ex.: estado.h, via astar.h e fila_prioridade.h)
+ *      entre uma vez só. As funções das bibliotecas são "static inline":
+ *      viram parte deste main.c (detalhes no cabeçalho de qualquer .h).
+ *
+ *  Regra do projeto: não criar outro .c. Função nova vai no .h da parte
+ *  certa, como static inline. Variáveis com estado (fila, visitados,
+ *  métricas) são criadas aqui ou dentro do A* e passadas por ponteiro.
+ *
  *  Responsabilidade
  *      Conversar com o usuário. Não implementa busca nem estrutura de dados:
  *      só escolhe o cenário, chama o A* e mostra o resultado.
