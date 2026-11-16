@@ -1,9 +1,9 @@
 /*
  * ============================================================================
- *  labirinto.h — Biblioteca do labirinto (arquivo único) 10x10 com custos de terreno
+ *  labirinto.h — Biblioteca do labirinto (arquivo único) 7x7 com custos de terreno
  * ============================================================================
  *
- *  O labirinto é uma matriz de inteiros LINHAS x COLUNAS (10 x 10). Cada
+ *  O labirinto é uma matriz de inteiros LINHAS x COLUNAS (7 x 7). Cada
  *  célula guarda o tipo de terreno, e o valor do tipo é o próprio custo de
  *  passar por ela:
  *
@@ -60,7 +60,7 @@
  *
  *      int main(void) {
  *          imprimir_labirinto_simples();
- *          printf("Custo de (3,3): %d\n", custo(3, 3));   // 5 (água)
+ *          printf("Custo de (3,3): %d\n", custo(2, 3));   // 5 (água)
  *          return 0;
  *      }
  *
@@ -76,8 +76,8 @@
 #define LABIRINTO_H
 
 /* Dimensões */
-#define LINHAS 10
-#define COLUNAS 10
+#define LINHAS 7
+#define COLUNAS 7
 
 /* Tipos de célula (o valor é o custo; parede = 0 = não atravessa) */
 #define PAREDE 0
@@ -88,8 +88,8 @@
 /* Entrada e saída (linha, coluna) */
 #define ENTRADA_L 1
 #define ENTRADA_C 0
-#define SAIDA_L 8
-#define SAIDA_C 9
+#define SAIDA_L 6
+#define SAIDA_C 6
 
 #include <stdio.h>
 
@@ -110,18 +110,19 @@
 #define CEL_ENTRADA "E"
 #define CEL_SAIDA "S"
 
+/* Sem moldura de paredes: a borda da matriz já bloqueia (custo() devolve -1
+   fora dela). São 3 rotas da entrada à saída, com custos 19, 21 e 25. A mais
+   curta em passos (11, custo 21) NÃO é a mais barata (13 passos, custo 19),
+   e há 3 becos sem saída, um deles com água. */
 static int labirinto[LINHAS][COLUNAS] = {
-    /*  0  1  2  3  4  5  6  7  8  9 */
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, /* 0 */
-    {1, 1, 1, 0, 1, 1, 1, 3, 1, 0}, /* 1  <- entrada em (1,0) */
-    {0, 3, 0, 0, 1, 0, 0, 0, 1, 0}, /* 2 */
-    {0, 1, 1, 5, 1, 1, 3, 0, 1, 0}, /* 3 */
-    {0, 0, 0, 0, 3, 0, 1, 0, 5, 0}, /* 4 */
-    {0, 1, 1, 1, 1, 0, 1, 1, 1, 0}, /* 5 */
-    {0, 5, 0, 0, 0, 0, 3, 0, 0, 0}, /* 6 */
-    {0, 1, 3, 1, 5, 1, 1, 1, 3, 0}, /* 7 */
-    {0, 0, 0, 0, 1, 0, 0, 0, 1, 1}, /* 8  -> saída em (8,9) */
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}  /* 9 */
+    /*  0  1  2  3  4  5  6 */
+    {0, 1, 3, 1, 1, 5, 1}, /* 0 */
+    {1, 1, 0, 0, 0, 0, 1}, /* 1  <- entrada em (1,0) */
+    {0, 1, 1, 5, 1, 0, 3}, /* 2 */
+    {0, 1, 0, 0, 1, 0, 1}, /* 3 */
+    {1, 3, 1, 1, 0, 0, 5}, /* 4 */
+    {1, 0, 5, 0, 3, 0, 1}, /* 5 */
+    {1, 1, 5, 1, 1, 1, 1}  /* 6  -> saída em (6,6) */
 };
 
 /* ---------- Consultas ---------- */

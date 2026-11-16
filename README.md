@@ -8,7 +8,7 @@ Sistema em **C puro**, modular, que representa o estado de um jogo e encontra a 
 > **Simplificação do PI (aviso do Prof. Alexandre no Canvas, 30/10/2026):** não é mais necessário implementar a Busca em Largura (BFS) nem a Busca em Profundidade (DFS); **apenas a Busca A\***. Onde o enunciado pedia comparações entre as abordagens, também não precisa mais.
 > O enunciado vigente é o da **A2** (`enunciados/segundo-projeto-A2.pdf`). O do PI (`enunciados/projeto-integrador-PI.pdf`) fica só como histórico.
 
-**Jogo escolhido: Opção B, Grid Pathfinder.** O labirinto fica fixo no código, na biblioteca **`src/labirinto.h`**: uma matriz 10×10 em que o valor da célula é o custo (**chão 1, lama 3, água 5**, os do enunciado; `0` = parede), com entrada em (1,0) e saída em (8,9). A biblioteca traz `custo()`, `eh_parede()` e duas impressões (simples e com emojis). Não há leitura de mapa em arquivo.
+**Jogo escolhido: Opção B, Grid Pathfinder.** O labirinto fica fixo no código, na biblioteca **`src/labirinto.h`**: uma matriz 7×7 em que o valor da célula é o custo (**chão 1, lama 3, água 5**, os do enunciado; `0` = parede), com entrada em (1,0) e saída em (6,6). A biblioteca traz `custo()`, `eh_parede()` e duas impressões (simples e com emojis). Não há leitura de mapa em arquivo.
 
 | Símbolo | Significado |
 |---|---|
@@ -67,7 +67,7 @@ Os arquivos já existem como **esqueleto**: só os `#include` e comentários diz
 | Arquivo | O que faz | Usa |
 |---|---|---|
 | `main.c` | Menu: escolhe o cenário, roda o A\*, mostra caminho e métricas | `cenarios`, `labirinto`, `astar`, `metricas` |
-| `labirinto.h` | Matriz 10×10, custos, `custo()`, `eh_parede()`, impressão (já pronto) | — |
+| `labirinto.h` | Matriz 7×7, custos, `custo()`, `eh_parede()`, impressão (já pronto) | — |
 | `cenarios.h` | Os ≥ 5 cenários (fácil → difícil) | `labirinto` |
 | `estado.h` | Estado (linha, coluna) e nó de busca (g, h, f, profundidade, pai) | — |
 | `fila_prioridade.h` | Fronteira do A\*: sempre devolve o menor f | `estado` |
