@@ -16,35 +16,46 @@
  *      astar.h → lê a entrada e a saída do cenário escolhido
  *
  *  ---------------------------------------------------------------------------
- *  ⚠️ DECISÃO PENDENTE (ver Notion → Decisões Pendentes)
+ *  Decisão: mesmo labirinto, entrada/saída diferentes
  *  ---------------------------------------------------------------------------
  *
- *  labirinto.h tem UM labirinto só, com entrada e saída em #define.
- *  Para ter 5 cenários:
+ *  labirinto.h tem UM labirinto 7x7. Cada cenário guarda a sua entrada e a
+ *  sua saída; o A* e a heurística devem usar as posições do cenário, não os
+ *  #define ENTRADA_L/C e SAIDA_L/C (que são só o cenário 5).
  *
- *  Opção 1 — mesmo labirinto, entrada/saída diferentes
- *      Cada cenário guarda (linha, coluna) de entrada e de saída. O A* e a
- *      heurística passam a receber essas posições em vez de usar os #define.
- *      Mais simples, mas num 10×10 é difícil ter um "difícil" de verdade.
+ *  A dificuldade cresce por: distância, terreno no caminho, quanto a
+ *  heurística (distância de Manhattan) erra por causa das paredes, e se a
+ *  rota com menos passos deixa de ser a mais barata.
  *
- *  Opção 2 — vários labirintos
- *      labirinto.h passa a ter várias matrizes (ou uma matriz maior com
- *      dimensões por cenário), e custo()/eh_parede()/impressão recebem qual
- *      labirinto usar. Dá complexidade crescente de verdade (tamanho, número
- *      de paredes, mistura de terrenos), mas mexe na biblioteca.
+ *      #  Nível    Entrada  Saída   Custo ótimo  Passos  O que testa
+ *      1  Fácil    (1,0)    (3,1)        3          3    reta, só chão
+ *      2  Fácil    (1,0)    (0,4)        7          5    uma lama no caminho
+ *      3  Médio    (4,0)    (0,3)       11          7    duas lamas, 4 rotas
+ *      4  Médio    (4,3)    (3,4)       14          8    parede no meio: Manhattan
+ *                                                        2, caminho real 8 passos
+ *      5  Difícil  (1,0)    (6,6)       19         13    3 rotas; a mais curta (11
+ *                                                        passos) custa 21
+ *      6  Difícil  (2,4)    (5,4)       25         13    sai de um beco; Manhattan
+ *                                                        3; a mais curta custa 27
  *
- *  Em qualquer opção, cada cenário precisa de: nome/nível (fácil, médio,
- *  difícil), entrada, saída e, na opção 2, qual labirinto.
+ *  Custo e passos acima são o gabarito (calculados à parte): o A* tem de
+ *  achar exatamente esses valores. Em todos, o caminho ótimo é único.
  *
  *  ---------------------------------------------------------------------------
- *  O que definir aqui (TODO do time)
+ *  Funções
  *  ---------------------------------------------------------------------------
  *
- *  - Struct do cenário e a tabela com os ≥ 5 cenários.
- *  - Funções (static inline, implementadas aqui mesmo): listar os cenários
- *    para o menu; devolver o cenário escolhido (validando o índice).
- *  - Conferir para cada cenário: entrada e saída não são parede; existe
- *    caminho (ou, se for o cenário "sem solução", que o programa avisa).
+ *  void cenarios_listar(void)
+ *      Imprime a lista numerada (1 a NUM_CENARIOS) para o menu.
+ *
+ *  const Cenario *cenario_obter(int numero)
+ *      Devolve o cenário de número 1..NUM_CENARIOS, ou NULL se o número
+ *      estiver fora da faixa (o menu deve tratar o NULL).
+ *
+ *  int cenario_valido(const Cenario *c)
+ *      1 se a entrada e a saída estão dentro da matriz e não são parede.
+ *      Todos os cenários da tabela são válidos e têm caminho (o labirinto
+ *      é todo conectado), então não há cenário "sem solução".
  *
  *  ---------------------------------------------------------------------------
  *  Como funciona uma biblioteca só em .h (vale para todos os .h do projeto)
@@ -85,10 +96,45 @@
 
 #include "labirinto.h"
 
-/* TODO(time): struct do cenário, quantidade e tabela de cenários. */
+typedef struct {
+	const char *nivel; /* "Facil", "Medio" ou "Dificil" (sem acento: console do Windows) */
+	int entrada_l, entrada_c;
+	int saida_l, saida_c;
+	const char *descricao;
+} Cenario;
+
+#define NUM_CENARIOS 6
 
 /* ============================== Implementação ============================== */
 
-/* TODO(time): listar cenários, obter cenário escolhido. */
+/* Só leitura (const), então pode ficar global no .h sem o problema da cópia por .c. */
+static const Cenario cenarios[NUM_CENARIOS] = {
+    {"Facil", 1, 0, 3, 1, "reta curta, so chao"},
+    {"Facil", 1, 0, 0, 4, "curto, com uma lama no caminho"},
+    {"Medio", 4, 0, 0, 3, "mais longo, duas lamas, varias rotas"},
+    {"Medio", 4, 3, 3, 4, "saida logo atras da parede: precisa dar a volta"},
+    {"Dificil", ENTRADA_L, ENTRADA_C, SAIDA_L, SAIDA_C,
+	 "labirinto inteiro: a rota mais curta nao e a mais barata"},
+    {"Dificil", 2, 4, 5, 4, "comeca num beco com agua; rota curta e armadilha"},
+};
+
+static inline void cenarios_listar(void) {
+	for (int i = 0; i < NUM_CENARIOS; i++) {
+		const Cenario *c = &cenarios[i];
+		printf("%d) %-7s (%d,%d) -> (%d,%d)  %s\n", i + 1, c->nivel, c->entrada_l, c->entrada_c,
+		       c->saida_l, c->saida_c, c->descricao);
+	}
+}
+
+static inline const Cenario *cenario_obter(int numero) {
+	if (numero < 1 || numero > NUM_CENARIOS)
+		return NULL;
+	return &cenarios[numero - 1];
+}
+
+static inline int cenario_valido(const Cenario *c) {
+	return c != NULL && custo(c->entrada_l, c->entrada_c) != -1 &&
+	       custo(c->saida_l, c->saida_c) != -1;
+}
 
 #endif /* CENARIOS_H */
