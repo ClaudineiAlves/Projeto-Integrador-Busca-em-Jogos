@@ -73,7 +73,7 @@ Os arquivos já existem como **esqueleto**: só os `#include` e comentários diz
 | `fila_prioridade.h` | Fronteira do A\*: sempre devolve o menor f | `estado` |
 | `visitados.h` | Células fechadas e melhor g por célula | `labirinto` |
 | `vizinhos.h` | Transições válidas e custo de cada passo | `estado`, `labirinto` |
-| `heuristica.h` | h(n) admissível | — |
+| `heuristica.h` | h(n) admissível | `estado`, `labirinto` |
 | `metricas.h` | Tempo (ms), nós expandidos, profundidade, custo | — |
 | `astar.h` | A busca A\* e a reconstrução do caminho | todos os acima |
 
@@ -83,7 +83,7 @@ main.c ──► cenarios ──► labirinto.h
    ├──► astar ──► estado ◄─┼── fila_prioridade
    │       ├────► vizinhos ┤
    │       ├────► visitados┘
-   │       ├────► heuristica
+   │       ├────► heuristica (→ estado, labirinto)
    │       └────► metricas
    └──► metricas
 ```

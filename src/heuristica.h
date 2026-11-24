@@ -7,7 +7,9 @@
  *      Estimar o custo de uma célula até a saída. É o que guia o A*.
  *
  *  Inclui
- *      <stdlib.h> → abs(), se a fórmula precisar
+ *      <stdlib.h>  → abs()
+ *      estado.h    → tipo Estado e estado_igual()
+ *      labirinto.h → LINHAS, COLUNAS e custo(l, c)
  *
  *  Quem inclui este arquivo
  *      astar.h → calcula h ao criar cada nó
@@ -63,9 +65,12 @@
 
 #include <stdlib.h>
 
+#include "estado.h"
+#include "labirinto.h"
+
 // Menor custo de terreno entre as células transitáveis do labirinto (ignora paredes). É o "m" da fórmula. Chamar UMA vez no início da busca e
 // reaproveitar o valor. Devolve 0 se não houver nenhuma célula transitável.
-int heuristica_custo_minimo(void) {
+static inline int heuristica_custo_minimo(void) {
 	int menor_custo = 0; //ainda não achei nenhuma célula transitável(tudo que não seja parede).
 
 	//Percorre o labirinto inteiro.
@@ -86,7 +91,7 @@ int heuristica_custo_minimo(void) {
 }
 
 //Distância de Manhattan entre dois estados: |distancia linhas| + |distancia colunas|.
-int distancia_manhattan(const Estado *estado_a, const Estado *estado_b) {
+static inline int distancia_manhattan(const Estado *estado_a, const Estado *estado_b) {
 	if (estado_a == NULL || estado_b == NULL)
 		return 0;
 
@@ -109,7 +114,7 @@ int distancia_manhattan(const Estado *estado_a, const Estado *estado_b) {
  *   Logo custo real >= (d - 1) * m + c_S = h(n).
  *   (prova completa e prova de consistência em heuristica.h)
  */
-int heuristica_calcular(const Estado *atual, const Estado *saida, int custo_minimo) {
+static inline int heuristica_calcular(const Estado *atual, const Estado *saida, int custo_minimo) {
 	if (atual == NULL || saida == NULL)
 		return 0;
 

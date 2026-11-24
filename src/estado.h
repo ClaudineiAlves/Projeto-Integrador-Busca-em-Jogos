@@ -168,7 +168,7 @@ typedef struct {
 //ESTADO------------------------------------
 
 //Cria um estado a partir de linha e coluna.
-Estado estado_criar(int linha, int coluna) {
+static inline Estado estado_criar(int linha, int coluna) {
 	Estado novo_estado;
 	novo_estado.linha = linha;
 	novo_estado.coluna = coluna;
@@ -176,7 +176,7 @@ Estado estado_criar(int linha, int coluna) {
 }
 
 //Copia o conteúdo de "origem" para "destino".
-void estado_copiar(Estado *destino, const Estado *origem) {
+static inline void estado_copiar(Estado *destino, const Estado *origem) {
 	//Proteção: se algum ponteiro for NULL, não faz nada (evita travar).
 	if (destino == NULL || origem == NULL)
 		return;
@@ -186,7 +186,7 @@ void estado_copiar(Estado *destino, const Estado *origem) {
 }
 
 //Compara dois estados. Devolve 1 se forem a MESMA célula, 0 se forem diferentes.
-int estado_igual(const Estado *estado_a, const Estado *estado_b) {
+static inline int estado_igual(const Estado *estado_a, const Estado *estado_b) {
 	//Proteção contra ponteiro NULL.
 	if (estado_a == NULL || estado_b == NULL)
 		return 0;
@@ -196,7 +196,7 @@ int estado_igual(const Estado *estado_a, const Estado *estado_b) {
 }
 
 //Imprime o estado no formato (linha,coluna), sem pular linha.
-void estado_imprimir(const Estado *estado) {
+static inline void estado_imprimir(const Estado *estado) {
 	if (estado == NULL) {
 		printf("(null)");
 		return;
@@ -209,7 +209,7 @@ void estado_imprimir(const Estado *estado) {
 
 
 //Converte a ação em texto, para imprimir o caminho de forma legível.
-const char *acao_nome(Acao acao) {
+static inline const char *acao_nome(Acao acao) {
 	switch (acao) {
 		case ACAO_CIMA:
 			return "CIMA";
@@ -228,7 +228,7 @@ const char *acao_nome(Acao acao) {
 //REGISTRO DE NÓS (dono da memória)
 
 //Deixa o registro vazio. Chamar UMA vez antes de criar nós.
-void registro_iniciar(RegistroNos *registro) {
+static inline void registro_iniciar(RegistroNos *registro) {
 	if (registro == NULL)
 		return;
 
@@ -238,7 +238,7 @@ void registro_iniciar(RegistroNos *registro) {
 
 //Libera (free) TODOS os nós criados. Chamar no fim da busca, DEPOIS de
 //copiar o caminho para um vetor de Estado (os nós deixam de existir aqui).
-void registro_liberar(RegistroNos *registro) {
+static inline void registro_liberar(RegistroNos *registro) {
 	if (registro == NULL)
 		return;
 
@@ -273,8 +273,8 @@ void registro_liberar(RegistroNos *registro) {
 //estimativa_h - estimativa do custo restante (vem de heuristica.h)
 //Devolve o ponteiro para o nó criado, ou NULL se faltar memória.
 
-No *no_criar(RegistroNos *registro, Estado estado, No *pai, Acao acao, int custo_g,
-             int estimativa_h) {
+static inline No *no_criar(RegistroNos *registro, Estado estado, No *pai, Acao acao, int custo_g,
+                           int estimativa_h) {
 	if (registro == NULL)
 		return NULL;
 
@@ -311,7 +311,7 @@ No *no_criar(RegistroNos *registro, Estado estado, No *pai, Acao acao, int custo
 }
 
 //Devolve 1 se o nó está na célula objetivo (a saída), 0 caso contrário.
-int no_eh_objetivo(const No *no, const Estado *objetivo) {
+static inline int no_eh_objetivo(const No *no, const Estado *objetivo) {
 	if (no == NULL || objetivo == NULL)
 		return 0;
 
@@ -319,7 +319,7 @@ int no_eh_objetivo(const No *no, const Estado *objetivo) {
 }
 
 //Imprime todos os dados do nó em uma linha (útil para depurar).
-void no_imprimir(const No *no) {
+static inline void no_imprimir(const No *no) {
 	if (no == NULL) {
 		printf("(no nulo)\n");
 		return;

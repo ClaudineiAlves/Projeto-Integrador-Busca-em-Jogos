@@ -74,7 +74,7 @@
 typedef struct {
 	int linha;
 	int coluna;
-	int acao;  // 1=cima, 2=baixo, 3=esquerda, 4=direita (valores de ACAO_*)
+	Acao acao; // ACAO_CIMA, ACAO_BAIXO, ACAO_ESQUERDA ou ACAO_DIREITA (enum de estado.h)
 	int custo; // custo do passo = custo do destino (1, 3 ou 5)
 } Vizinho;
 
