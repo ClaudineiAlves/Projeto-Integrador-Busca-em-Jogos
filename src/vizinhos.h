@@ -136,4 +136,4 @@ static inline int gerar_vizinhos(const Estado *atual, Vizinho viz[MAX_VIZINHOS])
 	return n;
 }
 
-#endif /* VIZINHOS_H */
+#endif
