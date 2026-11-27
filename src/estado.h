@@ -123,7 +123,7 @@
 // Exemplo: linha = 1, coluna = 0  →  célula (1,0).
 typedef struct {
 	int linha;  //de cima para baixo, começando em 0
-	int coluna; //da esquerda para a direita, começando em
+	int coluna; //da esquerda para a direita
 } Estado;
 
 
@@ -245,15 +245,14 @@ static inline void registro_liberar(RegistroNos *registro) {
 	//Começa pelo primeiro nó da lista e anda até o fim.
 	No *no_atual = registro->primeiro_no;
 
-	while (no_atual != NULL) {
-		//PASSO 1: guardar quem é o próximo ANTES de liberar o atual.
-        //Depois do free, o conteúdo do nó não pode mais ser lido.
+	while (no_atual != NULL) { //quando tiver liberado tudo, para o loop
+		//guardar quem é o próximo ANTES de liberar o atual.
 		No *proximo_no = no_atual->proximo_da_lista;
 
-		//PASSO 2: liberar o nó atual.
+		//liberar o nó atual.
 		free(no_atual);
 
-		//PASSO 3: avançar para o próximo.
+		//avançar para o próximo.
 		no_atual = proximo_no;
 	}
 
