@@ -13,6 +13,7 @@
  *  Inclui
  *      <stdio.h> → printf
  *      <time.h>  → clock() e CLOCKS_PER_SEC para o tempo em ms
+ *      <windows.h> → só no Windows: QueryPerformanceCounter (mais preciso)
  *
  *  Quem inclui este arquivo
  *      astar.h → preenche as métricas durante a busca
@@ -68,7 +69,9 @@
 #include <stdio.h>
 #include <time.h>
 
-/* TODO(time): struct das métricas. */
+#ifdef _WIN32
+#include <windows.h> //QueryPerformanceCounter: no Windows o clock() só mede de 1 em 1 ms
+#endif
 
 /* ============================== Implementação ============================== */
 
@@ -83,7 +86,7 @@ typedef struct {
 } Metricas;
 
 //devolve o instante atual em milissegundos (uso interno do cronômetro).
-double metricas_agora_ms(void) {
+static inline double metricas_agora_ms(void) {
 #ifdef _WIN32
 	LARGE_INTEGER frequencia, contador;
 	QueryPerformanceFrequency(&frequencia);
@@ -95,7 +98,7 @@ double metricas_agora_ms(void) {
 }
 
 //zera tudo e liga o cronômetro. Chamar no COMEÇO da busca.
-void metricas_iniciar(Metricas *m) {
+static inline void metricas_iniciar(Metricas *m) {
 	m->tempo_ms = 0.0;
 	m->nos_expandidos = 0;
 	m->profundidade = 0;
@@ -105,13 +108,13 @@ void metricas_iniciar(Metricas *m) {
 }
 
 //conta um nó expandido (retirado da fila e aberto para gerar vizinhos).
-void metricas_contar_expandido(Metricas *m) {
+static inline void metricas_contar_expandido(Metricas *m) {
 	m->nos_expandidos++;
 }
 
 //anota que a saída foi encontrada, com a profundidade e o custo do nó da saída.
 //se a busca terminar sem achar, NÃO chamar: achou continua 0.
-void metricas_registrar_solucao(Metricas *m, int profundidade, int custo_total) {
+static inline void metricas_registrar_solucao(Metricas *m, int profundidade, int custo_total) {
 	m->achou = 1;
 	m->profundidade = profundidade;
 	m->custo_total = custo_total;
@@ -119,14 +122,14 @@ void metricas_registrar_solucao(Metricas *m, int profundidade, int custo_total) 
 
 //desliga o cronômetro e guarda o tempo total. Chamar no FIM da busca,
 //tanto se achou quanto se não achou.
-void metricas_parar(Metricas *m) {
+static inline void metricas_parar(Metricas *m) {
 	m->tempo_ms = metricas_agora_ms() - m->inicio_ms;
 }
 
 //imprime as métricas numa linha, no mesmo formato em todos os cenários
 //(para copiar direto para a tabela do relatório).
 //nome_cenario: texto que identifica o cenário, ex.: "Labirinto 7x7".
-void metricas_imprimir(const Metricas *m, const char *nome_cenario) {
+static inline void metricas_imprimir(const Metricas *m, const char *nome_cenario) {
 	if (m->achou) {
 		printf("[%s] Tempo: %.4f ms | Nos expandidos: %d | Profundidade: %d | Custo total: %d\n",
 		       nome_cenario, m->tempo_ms, m->nos_expandidos, m->profundidade, m->custo_total);
@@ -136,7 +139,5 @@ void metricas_imprimir(const Metricas *m, const char *nome_cenario) {
 		       nome_cenario, m->tempo_ms, m->nos_expandidos);
 	}
 }
-
-/* TODO(time): iniciar/parar cronômetro, converter para ms, imprimir. */
 
 #endif /* METRICAS_H */

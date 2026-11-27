@@ -8,6 +8,7 @@
  *      para o A* não entrar em loop nem expandir a mesma célula à toa.
  *
  *  Inclui
+ *      estado.h    → tipo Estado (linha, coluna) recebido pelas funções
  *      labirinto.h → LINHAS e COLUNAS (tamanho da malha)
  *
  *  Quem inclui este arquivo
@@ -67,9 +68,8 @@
 #ifndef VISITADOS_H
 #define VISITADOS_H
 
+#include "estado.h"
 #include "labirinto.h"
-
-/* TODO(time): estrutura dos visitados. */
 
 /* ============================== Implementação ============================== */
 

@@ -103,7 +103,7 @@ typedef struct {
 
 //Decide quem "vem antes" na fila: é aqui que o critério de desempate vive.
 //Devolve 1 se o item a deve sair ANTES do item b, e 0 caso contrário.
-int fila_item_vem_antes(const ItemFila *item_a, const ItemFila *item_b) {
+static inline int fila_item_vem_antes(const ItemFila *item_a, const ItemFila *item_b) {
 	//1º critério: menor f(n) = g + h vem antes (regra do A*).
 	if (item_a->no->prioridade_f != item_b->no->prioridade_f)
 		return item_a->no->prioridade_f < item_b->no->prioridade_f;
@@ -117,7 +117,7 @@ int fila_item_vem_antes(const ItemFila *item_a, const ItemFila *item_b) {
 }
 
 //Troca dois itens de lugar no vetor.
-void fila_trocar(ItemFila *item_a, ItemFila *item_b) {
+static inline void fila_trocar(ItemFila *item_a, ItemFila *item_b) {
 	ItemFila guardado = *item_a; //PASSO 1: guarda o primeiro
 	*item_a = *item_b;           //PASSO 2: o segundo vai para o lugar do primeiro
 	*item_b = guardado;          //PASSO 3: o primeiro guardado vai para o lugar do segundo
@@ -125,7 +125,7 @@ void fila_trocar(ItemFila *item_a, ItemFila *item_b) {
 
 //SOBE o item da "posicao" enquanto ele vier antes do pai.
 //Usada após inserir: o novo item entra no fim do vetor e "sobe" até o lugar certo.
-void fila_subir(FilaPrioridade *fila, int posicao) {
+static inline void fila_subir(FilaPrioridade *fila, int posicao) {
 	//Repete até chegar na raiz (posição 0), que não tem pai.
 	while (posicao > 0) {
 		int posicao_pai = (posicao - 1) / 2; //fórmula do pai no heap
@@ -142,7 +142,7 @@ void fila_subir(FilaPrioridade *fila, int posicao) {
 
 //DESCE o item da "posicao" enquanto algum filho vier antes dele.
 //Usada após remover: o último item vai para a raiz e "desce" até o lugar certo.
-void fila_descer(FilaPrioridade *fila, int posicao) {
+static inline void fila_descer(FilaPrioridade *fila, int posicao) {
 	for (;;) {
 		int filho_esquerdo = 2 * posicao + 1; //fórmula dos filhos no heap
 		int filho_direito = 2 * posicao + 2;
@@ -173,7 +173,7 @@ void fila_descer(FilaPrioridade *fila, int posicao) {
 //Prepara uma fila vazia. Chamar UMA vez antes de usar.
 //Exemplo: FilaPrioridade fila;  fila_iniciar(&fila);
 //Devolve 1 se deu certo, 0 se faltou memória.
-int fila_iniciar(FilaPrioridade *fila) {
+static inline int fila_iniciar(FilaPrioridade *fila) {
 	if (fila == NULL)
 		return 0;
 
@@ -197,12 +197,12 @@ int fila_iniciar(FilaPrioridade *fila) {
 
 //Devolve 1 se a fila não tem nenhum nó, 0 se tem pelo menos um.
 //Se a fila for NULL, também conta como vazia.
-int fila_vazia(const FilaPrioridade *fila) {
+static inline int fila_vazia(const FilaPrioridade *fila) {
 	return fila == NULL || fila->quantidade == 0;
 }
 
 //Devolve quantos nós estão na fila agora.
-int fila_tamanho(const FilaPrioridade *fila) {
+static inline int fila_tamanho(const FilaPrioridade *fila) {
 	if (fila == NULL)
 		return 0;
 	return fila->quantidade;
@@ -210,7 +210,7 @@ int fila_tamanho(const FilaPrioridade *fila) {
 
 //Coloca um nó na fila, no lugar certo pela ordem de prioridade.
 //Devolve 1 se deu certo, 0 se faltou memória (ou parâmetro inválido).
-int fila_inserir(FilaPrioridade *fila, No *no) {
+static inline int fila_inserir(FilaPrioridade *fila, No *no) {
 	if (fila == NULL || no == NULL || fila->itens == NULL)
 		return 0;
 
@@ -242,7 +242,7 @@ int fila_inserir(FilaPrioridade *fila, No *no) {
 
 //Tira da fila e devolve o nó de MENOR f (com o desempate documentado acima).
 //Devolve NULL se a fila está vazia. O nó continua existindo (é do registro).
-No *fila_remover_menor(FilaPrioridade *fila) {
+static inline No *fila_remover_menor(FilaPrioridade *fila) {
 	//PASSO 1: se não há nada, não há o que remover.
 	if (fila_vazia(fila))
 		return NULL;
@@ -263,7 +263,7 @@ No *fila_remover_menor(FilaPrioridade *fila) {
 
 //Libera a memória do vetor interno da fila.
 //ATENÇÃO: NÃO libera os nós! Eles pertencem ao registro (registro_liberar).
-void fila_liberar(FilaPrioridade *fila) {
+static inline void fila_liberar(FilaPrioridade *fila) {
 	if (fila == NULL)
 		return;
 
@@ -280,7 +280,7 @@ void fila_liberar(FilaPrioridade *fila) {
 //menu ou no início do programa). Se não for chamada, não faz nada.
 
 //Confere uma condição do teste: imprime [ok] ou [FALHOU] e conta as falhas.
-void fila_teste_conferir(int *falhas, int condicao, const char *descricao) {
+static inline void fila_teste_conferir(int *falhas, int condicao, const char *descricao) {
 	if (condicao) {
 		printf("  [ok]     %s\n", descricao);
 	} else {
@@ -290,7 +290,7 @@ void fila_teste_conferir(int *falhas, int condicao, const char *descricao) {
 }
 
 //Roda todos os testes. Devolve 1 se TODOS passaram, 0 se algum falhou.
-int fila_teste_isolado(void) {
+static inline int fila_teste_isolado(void) {
 	int falhas = 0;          //quantas conferências falharam
 	RegistroNos registro;    //dono dos nós criados no teste
 	FilaPrioridade fila;     //a fila que está sendo testada
