@@ -48,7 +48,8 @@ alocada e liberada pelo próprio programa, com ponteiros.
 O enunciado original também pedia BFS e DFS e uma comparação entre as buscas.
 Pelo aviso do professor no Canvas em 30/10, o projeto foi simplificado: **só a
 Busca A\*** é implementada, e a tabela de resultados mostra o desempenho dela em
-seis cenários de dificuldade crescente, sem comparação com outras buscas.
+nove cenários de dificuldade crescente, em quatro labirintos, sem comparação com
+outras buscas.
 
 O código foi dividido em um único `main.c` (o menu) e bibliotecas de arquivo
 único (`.h`), uma para cada parte do problema: labirinto, cenários, estado e nó,
@@ -79,12 +80,13 @@ abaixo.
   mais difícil.
 - **O resultado é visual.** O programa imprime o labirinto com o caminho
   marcado, o que facilita conferir a resposta e apresentar o trabalho.
-- **Dá para controlar a dificuldade.** Com o mesmo labirinto 7×7 e só mudando
-  a entrada e a saída, montamos seis cenários do fácil ao difícil, cada um com
-  um ponto que testa o A*: lama no caminho, parede que engana a heurística, rota
-  curta que é mais cara.
+- **Dá para controlar a dificuldade.** Com a mesma grade 7×7, montamos quatro
+  labirintos de formatos diferentes e nove cenários do fácil ao difícil, cada um
+  com um ponto que testa o A*: lama no caminho, parede que engana a heurística,
+  rota curta que é mais cara, um corredor único e longo, salas ligadas por
+  portas e um rio sem paredes.
 
-A desvantagem é que o espaço de estados é pequeno (33 estados), então os tempos
+A desvantagem é que o espaço de estados é pequeno (de 31 a 49 estados), então os tempos
 de execução ficam abaixo de 1 ms e servem mais para comparar os cenários entre
 si do que para medir desempenho em escala (ver seção 2.6).
 
@@ -100,13 +102,39 @@ si do que para medir desempenho em escala (ver seção 2.6).
 
     S = { (l, c) | 0 ≤ l < 7, 0 ≤ c < 7 e a célula (l, c) não é parede }
 
-O labirinto 7×7 tem 49 células, 16 delas paredes, então |S| = **33 estados**.
-No código, o estado é a struct `Estado` (`src/estado.h`) e o tipo de cada
-célula vem da matriz `labirinto` (`src/labirinto.h`): 0 parede, 1 chão,
-3 lama, 5 água.
+Todos os labirintos têm a mesma grade 7×7 (49 células); o que muda é quantas
+delas são paredes, e portanto o tamanho de S:
 
-**Estado inicial e teste de objetivo.** Todos os cenários usam o mesmo
-labirinto e mudam só a entrada e a saída (`src/cenarios.h`):
+| Labirinto | Formato | Paredes | \|S\| (estados) | Cenários |
+|---|---|---|---|---|
+| Três rotas | Corredores com 3 rotas e 3 becos sem saída | 16 | 33 | 1 a 6 |
+| Espiral | Um corredor só, que dá a volta por fora e fecha até o meio | 18 | 31 | 7 |
+| Quatro salas | 4 salas 3×3 separadas por paredes, com uma porta em cada parede | 9 | 40 | 8 |
+| Rio com ponte | Sem paredes; um rio de água com ponte só na última linha | 0 | 49 | 9 |
+
+```
+   Três rotas       Espiral          Quatro salas     Rio com ponte
+   0 1 2 3 4 5 6    0 1 2 3 4 5 6    0 1 2 3 4 5 6    0 1 2 3 4 5 6
+0  # . : . . ~ .    . . . : . . .    . . . # . . .    . . ~ ~ . . .
+1  . . # # # # .    # # # # # # .    . . : . . . .    : . ~ ~ . : .
+2  # . . ~ . # :    . . : . . # .    . ~ . # : . .    : . ~ ~ . : .
+3  # . # # . # .    . # # # . # .    # . # # # ~ #    . . ~ ~ . . .
+4  . : . . # # ~    . # . . . # .    . . . # . . .    : . ~ ~ . : .
+5  . # ~ # : # .    . # # # # # .    . : . . . . .    : . ~ ~ . : .
+6  . . ~ . . . .    . . . ~ . . .    . . . # . . .    : . . . . : .
+
+   # parede   . chão (1)   : lama (3)   ~ água (5)
+```
+
+No código, o estado é a struct `Estado` (`src/estado.h`) e os labirintos ficam
+na tabela `labirintos[]` (`src/labirinto.h`): 0 parede, 1 chão, 3 lama, 5 água.
+O ponteiro `labirinto` aponta para o labirinto em uso, e `custo()` e
+`eh_parede()` leem sempre dele.
+
+**Estado inicial e teste de objetivo.** Cada cenário (`src/cenarios.h`) diz em
+qual labirinto acontece, onde fica a entrada e onde fica a saída. Antes de
+começar a busca, `astar_executar()` chama `labirinto_usar()` com o labirinto do
+cenário. Então:
 
 - estado inicial: s₀ = (entrada_l, entrada_c) do cenário;
 - teste de objetivo: o estado atual é igual à saída, s = (saida_l, saida_c)
@@ -161,8 +189,8 @@ de admissibilidade estão na seção 2.3.
     h(n) = (d − 1) · m + c_S       caso contrário
 
 - d = |l − l_S| + |c − c_S| é a distância de Manhattan até a saída;
-- m é o menor custo de terreno do mapa, ignorando as paredes. No nosso
-  labirinto, m = 1, porque existe chão;
+- m é o menor custo de terreno do mapa, ignorando as paredes. Nos quatro
+  labirintos, m = 1, porque todos têm chão;
 - c_S é o custo do terreno da própria saída.
 
 A ideia é que qualquer caminho até a saída tem pelo menos d passos. O último
@@ -212,11 +240,15 @@ custo real quando a saída é lama ou água, o que faz o A\* expandir menos nós
 | 2 | (1,0) → (0,4) | 5 | 1 | (5 − 1)·1 + 1 = **5** | 7 | 2 |
 | 4 | (4,3) → (3,4) | 2 | 1 | (2 − 1)·1 + 1 = **2** | 14 | 12 |
 | 6 | (2,4) → (5,4) | 3 | 3 | (3 − 1)·1 + 3 = **5** | 25 | 20 |
+| 7 | (0,0) → (4,2) | 6 | 1 | (6 − 1)·1 + 1 = **6** | 38 | 32 |
+| 9 | (3,0) → (3,6) | 6 | 1 | (6 − 1)·1 + 1 = **6** | 12 | 6 |
 
-Nos quatro casos, h ≤ custo real, como a prova garante. No cenário 1, o caminho
+Nos seis casos, h ≤ custo real, como a prova garante. No cenário 1, o caminho
 é todo de chão e não há obstáculos, então a heurística é exata. Nos cenários 4
 e 6, as paredes obrigam a dar uma volta grande, e a distância de Manhattan não
-enxerga isso. O efeito desse erro no número de nós expandidos é discutido na
+enxerga isso. O cenário 7 (Espiral) é o pior caso: a saída está a 6 casas em
+linha reta, mas o único caminho tem 30 passos. No cenário 9 (Rio), não há
+paredes, e o erro vem só do terreno: a heurística conta todo passo como chão. O efeito desse erro no número de nós expandidos é discutido na
 seção 2.6.
 
 ### 2.4 Estruturas de dados e organização do código
@@ -241,8 +273,8 @@ main.c ──► cenarios ──► labirinto.h
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `labirinto.h` | Matriz 7×7, `custo()`, `eh_parede()` e impressão |
-| `cenarios.h` | Os 6 cenários (entrada e saída de cada um) |
+| `labirinto.h` | Os 4 labirintos 7×7, `labirinto_usar()`, `custo()`, `eh_parede()` e impressão |
+| `cenarios.h` | Os 9 cenários (labirinto, entrada e saída de cada um) |
 | `estado.h` | `Estado`, `Acao`, `No` e `RegistroNos` (dono da memória dos nós) |
 | `vizinhos.h` | Transições válidas e custo de cada passo |
 | `heuristica.h` | h(n) e o menor custo do mapa |
@@ -291,7 +323,7 @@ valores conhecidos fora de ordem (f = 7, 2, 9, 2, 5), empates, 5.000 nós e
 inserções e remoções intercaladas (`fila_teste_isolado()`).
 
 **Visitados (`visitados.h`) e melhor g.** Como a malha é pequena e de tamanho
-fixo, os visitados são uma matriz 7×7 de 0/1: consultar e marcar custam O(1).
+fixo (7×7 em todos os labirintos), os visitados são uma matriz 7×7 de 0/1: consultar e marcar custam O(1).
 Uma célula é marcada quando é **fechada** (expandida). O `astar.h` também
 guarda, numa segunda matriz 7×7, o **menor g já encontrado** para cada célula.
 
@@ -308,8 +340,8 @@ que têm `custo(destino) ≠ −1`, junto com o custo do passo.
 
 **O laço do A\* (`astar_executar()`).**
 
-1. Inicia o registro, a fila, os visitados e a matriz de melhor g, e liga o
-   cronômetro.
+1. Passa a usar o labirinto do cenário (`labirinto_usar()`), inicia o
+   registro, a fila, os visitados e a matriz de melhor g, e liga o cronômetro.
 2. Cria o nó da entrada (g = 0, h = h(entrada)) e o insere na fila.
 3. Enquanto a fila não estiver vazia:
    1. remove o nó de menor f;
@@ -333,18 +365,23 @@ impresso com 4 casas decimais.
 <!-- Copiar de testes/resultados.md: ≥ 5 cenários, fácil → difícil, com
      tempo (ms), nós expandidos, profundidade e custo total. -->
 
-Os seis cenários usam o mesmo labirinto 7×7 e mudam só a entrada e a saída. A
-dificuldade cresce com a distância, o terreno no caminho e o quanto as paredes
-fazem a heurística errar.
+Os cenários 1 a 6 usam o labirinto Três rotas e mudam só a entrada e a saída;
+os cenários 7 a 9 usam um labirinto novo cada, com a mesma grade 7×7 (desenhos
+na seção 2.2). A dificuldade cresce com a distância, o terreno no caminho, o
+quanto as paredes fazem a heurística errar e se a rota com menos passos deixa
+de ser a mais barata.
 
-| # | Nível | Entrada → Saída | O que testa |
-|---|---|---|---|
-| 1 | Fácil | (1,0) → (3,1) | Reta curta, só chão |
-| 2 | Fácil | (1,0) → (0,4) | Uma lama no caminho |
-| 3 | Médio | (4,0) → (0,3) | Mais longo, duas lamas, várias rotas |
-| 4 | Médio | (4,3) → (3,4) | Saída atrás de uma parede: Manhattan 2, caminho real de 8 passos |
-| 5 | Difícil | (1,0) → (6,6) | Labirinto inteiro: a rota mais curta (11 passos) custa 21 |
-| 6 | Difícil | (2,4) → (5,4) | Começa num beco; a rota mais curta (11 passos) custa 27 |
+| # | Nível | Labirinto | Entrada → Saída | O que testa |
+|---|---|---|---|---|
+| 1 | Fácil | Três rotas | (1,0) → (3,1) | Reta curta, só chão |
+| 2 | Fácil | Três rotas | (1,0) → (0,4) | Uma lama no caminho |
+| 3 | Médio | Três rotas | (4,0) → (0,3) | Mais longo, duas lamas, várias rotas |
+| 4 | Médio | Três rotas | (4,3) → (3,4) | Saída atrás de uma parede: Manhattan 2, caminho real de 8 passos |
+| 5 | Difícil | Três rotas | (1,0) → (6,6) | Labirinto inteiro: a rota mais curta (11 passos) custa 21 |
+| 6 | Difícil | Três rotas | (2,4) → (5,4) | Começa num beco; a rota mais curta (11 passos) custa 27 |
+| 7 | Médio | Espiral | (0,0) → (4,2) | Rota única e longa: Manhattan 6, caminho real de 30 passos |
+| 8 | Médio | Quatro salas | (1,1) → (5,5) | Duas portas com o mesmo número de passos (8); o terreno decide: 12 contra 14 |
+| 9 | Difícil | Rio com ponte | (3,0) → (3,6) | Sem paredes: atravessar a nado (6 passos) custa 14; a ponte (12 passos) custa 12 |
 
 **Resultados do A\*:**
 
@@ -356,6 +393,9 @@ fazem a heurística errar.
 | 4 | Médio | Sim | 0,008 | 12 | 8 | 14 | 14 |
 | 5 | Difícil | Sim | 0,010 | 24 | 13 | 19 | 19 |
 | 6 | Difícil | Sim | 0,011 | 23 | 13 | 25 | 25 |
+| 7 | Médio | Sim | 0,016 | 30 | 30 | 38 | 38 |
+| 8 | Médio | Sim | 0,024 | 23 | 8 | 12 | 12 |
+| 9 | Difícil | Sim | 0,031 | 20 | 12 | 12 | 12 |
 
 Ambiente: TODO (máquina e compilador da medição final). Os nós expandidos, a
 profundidade e o custo não mudam entre execuções. O tempo varia cerca de
@@ -363,7 +403,7 @@ profundidade e o custo não mudam entre execuções. O tempo varia cerca de
 caminhos em `testes/resultados.md`).
 
 <!-- Valores de tempo medidos no Linux (GCC 16.2.1, clock()). Medir de novo no
-     Code::Blocks (Windows) com a opção 7 do menu, trocar os tempos e preencher
+     Code::Blocks (Windows) com a opção 10 do menu, trocar os tempos e preencher
      o "Ambiente" acima. As outras colunas não mudam. -->
 
 ### 2.6 Discussão crítica ⚠️
@@ -375,20 +415,24 @@ caminhos em `testes/resultados.md`).
 
 A discussão usa os resultados da seção 2.5 (`testes/resultados.md`).
 
-**Completude.** O A* encontrou a saída nos seis cenários. Isso era esperado: o
-espaço de estados é finito (33 células), todo passo custa pelo menos 1 e cada
+**Completude.** O A* encontrou a saída nos nove cenários. Isso era esperado: o
+espaço de estados é finito (no máximo 49 células), todo passo custa pelo menos 1 e cada
 célula é expandida no máximo uma vez (depois de fechada, ela não volta para a
 fila). Por isso a busca sempre termina: ou chega na saída, ou a fila fica vazia.
-O caso sem solução também foi testado numa cópia do labirinto em que a saída
+O caso sem solução também foi testado numa cópia do labirinto Três rotas em que a saída
 foi cercada por paredes: o A* expandiu as 24 células alcançáveis, a fila
 esvaziou e o programa informou que não existe caminho, sem vazamento de
 memória.
 
-**Otimalidade.** Nos seis cenários o custo e a profundidade encontrados são
+**Otimalidade.** Nos nove cenários o custo e a profundidade encontrados são
 iguais aos do gabarito, calculado à parte, e o caminho impresso é o mesmo. Os
-cenários 5 e 6 são os que mais testam isso: nos dois existe uma rota mais curta
-em passos (11), mas mais cara, e o A* escolheu a rota de 13 passos e menor
-custo (19 e 25). Isso vem de duas propriedades da heurística (seção 2.3):
+cenários 5, 6 e 9 são os que mais testam isso. Nos cenários 5 e 6 existe uma
+rota mais curta em passos (11), mas mais cara, e o A* escolheu a rota de 13
+passos e menor custo (19 e 25). No cenário 9 a diferença é maior: atravessar o
+rio a nado leva 6 passos e custa 14, e o A* preferiu dar a volta pela ponte,
+com o dobro de passos (12) e custo 12. No cenário 8, as duas rotas têm 8
+passos, e o A* escolheu a porta de baixo, que custa 12 (a de cima custa 14).
+Isso vem de duas propriedades da heurística (seção 2.3):
 
 - ela é **admissível** (nunca superestima o custo real), então o A* não
   descarta o caminho ótimo;
@@ -401,10 +445,10 @@ ser fechada, o programa guarda o menor g conhecido para cada célula e só inser
 o nó novo se ele for mais barato. Caminhos iguais ou piores são descartados
 antes de alocar memória.
 
-**Consumo de recursos.** Os nós expandidos crescem com a dificuldade: 3 e 5 nos
-fáceis, 11 e 12 nos médios, 24 e 23 nos difíceis, de um total de 33 estados. O
-número de nós expandidos depende mais de **quanto a heurística erra** do que do
-tamanho do caminho:
+**Consumo de recursos.** No labirinto Três rotas, os nós expandidos crescem
+com a dificuldade: 3 e 5 nos fáceis, 11 e 12 nos médios, 24 e 23 nos difíceis,
+de um total de 33 estados. O número de nós expandidos depende mais de **quanto
+a heurística erra** do que do tamanho do caminho:
 
 - no cenário 1, h(entrada) = 3 e o custo real é 3. A heurística é exata e o A*
   expande só as 3 células do caminho;
@@ -415,20 +459,37 @@ tamanho do caminho:
   labirinto inteiro (24 e 23 de 33 células) antes de confirmar a rota mais
   barata.
 
-O tempo seguiu a mesma tendência: de 0,005 a 0,011 ms. Esses valores são
+Os labirintos novos mostram que o erro da heurística só custa nós expandidos
+quando existe **para onde errar**:
+
+- no cenário 7 (Espiral), a heurística erra 32 (diz 6, o real é 38), o maior
+  erro de todos, e mesmo assim os 30 nós expandidos são exatamente as células
+  do caminho. Como só existe um corredor, não há rota errada para explorar: o
+  A* faz o caminho inteiro, mas não desperdiça nada;
+- no cenário 8 (Quatro salas), o erro é pequeno (diz 8, o real é 12), mas as
+  salas são abertas e muitas células têm o mesmo f. O A* expande 23 das 40
+  células para um caminho de 8 movimentos: primeiro segue pela porta de cima
+  até a frente da porta com água, em (3,5), e só então volta e desce pela
+  porta de baixo;
+- no cenário 9 (Rio), o erro é 6 (diz 6, o real é 12). O A* expande 20 das 49
+  células: primeiro explora a margem esquerda e chega a entrar na água, em
+  (2,2), (3,2) e (4,2), e só depois de ver que nadar sai caro desce até a
+  ponte.
+
+O tempo seguiu a mesma tendência: de 0,005 a 0,031 ms. Esses valores são
 pequenos demais para conclusões finas: estão perto da resolução do relógio e
 variam cerca de 0,001 ms entre execuções. Por isso o número de nós expandidos é
 a métrica mais confiável para comparar o esforço entre os cenários.
 
 A memória também é pequena e previsível. Cada nó ocupa 48 bytes e, no pior
-cenário, foram criados 27 nós (cerca de 1,3 KB). A fila começa com 16 posições
+cenário (o 9, Rio), foram criados 37 nós (cerca de 1,8 KB). A fila começa com 16 posições
 e dobra de tamanho com `realloc` se precisar. A matriz de visitados e a de
 melhor g ocupam 49 inteiros cada. Todos os nós ficam numa lista e são liberados
 juntos no fim da busca, porque um nó já fechado ainda é apontado como "pai"
 pelos filhos e é necessário para reconstruir o caminho. O caminho final é
 copiado para um vetor antes dessa liberação.
 
-**Limitações.** Com 33 estados, o labirinto não mostra o custo da busca em
+**Limitações.** Com no máximo 49 estados, os labirintos não mostram o custo da busca em
 problemas grandes, em que a fila e os nós alocados crescem muito. A heurística
 usa o menor custo do mapa (m = 1) para todos os passos, então fica fraca quando
 o caminho passa por muita lama ou água. Uma heurística mais informada
@@ -439,15 +500,18 @@ expandiria menos nós, mas precisaria continuar admissível.
 
 O sistema cumpre o objetivo do projeto: resolve o Grid Pathfinder sozinho com a
 Busca A\*, guiada por uma fila de prioridade (heap binário) ordenada por
-f(n) = g(n) + h(n), e encontrou o caminho de menor custo nos seis cenários,
-inclusive nos dois em que a rota mais curta em passos não é a mais barata. As
+f(n) = g(n) + h(n), e encontrou o caminho de menor custo nos nove cenários e
+nos quatro labirintos, inclusive nos três em que a rota mais curta em passos
+não é a mais barata (cenários 5, 6 e 9). As
 quatro métricas pedidas são impressas no mesmo formato em todos os cenários.
 
 O principal aprendizado foi ver, na prática, como a estrutura de dados define o
 comportamento da busca. A fila de prioridade é o que faz o A* expandir primeiro
 o nó mais promissor; o critério de desempate (menor h, depois ordem de chegada)
 muda quantos nós são expandidos. A qualidade da heurística aparece direto no
-número de nós expandidos (cenário 1 contra o cenário 4).
+número de nós expandidos (cenário 1 contra o cenário 4), mas o formato do
+labirinto também pesa: na Espiral, a heurística erra muito e nenhum nó é
+desperdiçado, porque não há outra rota.
 
 Dificuldades e como foram resolvidas:
 
@@ -463,7 +527,10 @@ Dificuldades e como foram resolvidas:
   quando sai da fila.
 - **Montar cenários que testam o A* de verdade.** O labirinto foi redesenhado
   para 7×7, com três rotas de custos diferentes e becos sem saída, e um
-  gabarito foi calculado à parte para conferir os resultados.
+  gabarito foi calculado à parte para conferir os resultados. Depois, para não
+  depender de um único desenho, foram criados mais três labirintos na mesma
+  grade (Espiral, Quatro salas e Rio com ponte). Para isso, o labirinto virou
+  uma tabela de matrizes e cada cenário passou a dizer qual usa.
 
 ## Referências
 <!-- Sites com data de acesso, livros, material da disciplina. -->
