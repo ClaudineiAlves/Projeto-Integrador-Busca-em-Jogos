@@ -7,15 +7,6 @@
  *      Definir os cenários que o programa resolve e que vão para a tabela do
  *      relatório. O enunciado pede pelo menos 5, com complexidade crescente.
  *
- *  Inclui
- *      <stdio.h>   → printf ao listar os cenários
- *      labirinto.h → os labirintos, LAB_..., LINHAS, COLUNAS, ENTRADA_L/C,
- *                    SAIDA_L/C, custo(), labirinto_nome()
- *
- *  Quem inclui este arquivo
- *      main.c  → lista os cenários e deixa o usuário escolher
- *      astar.h → lê a entrada e a saída do cenário escolhido
- *
  *  ---------------------------------------------------------------------------
  *  Decisão: labirinto, entrada e saída de cada cenário
  *  ---------------------------------------------------------------------------
@@ -50,52 +41,10 @@
  *  Custo e passos acima são o gabarito (calculados à parte): o A* tem de
  *  achar exatamente esses valores. Em todos, o caminho ótimo é único.
  *
- *  ---------------------------------------------------------------------------
  *  Funções
- *  ---------------------------------------------------------------------------
- *
- *  void cenarios_listar(void)
- *      Imprime a lista numerada (1 a NUM_CENARIOS) para o menu.
- *
- *  const Cenario *cenario_obter(int numero)
- *      Devolve o cenário de número 1..NUM_CENARIOS, ou NULL se o número
- *      estiver fora da faixa (o menu deve tratar o NULL).
- *
- *  int cenario_valido(const Cenario *c)
- *      1 se a entrada e a saída estão dentro da matriz e não são parede
- *      no labirinto EM USO; por isso, chamar labirinto_usar(c->labirinto)
- *      antes. Todos os cenários da tabela são válidos e têm caminho (os
- *      labirintos são todos conectados), então não há cenário "sem solução".
- *
- *  ---------------------------------------------------------------------------
- *  Como funciona uma biblioteca só em .h (vale para todos os .h do projeto)
- *  ---------------------------------------------------------------------------
- *
- *  Structs e funções ficam aqui mesmo, sem um .c separado. O main.c inclui
- *  este arquivo com #include, e o compilador "cola" o conteúdo dentro dele.
- *
- *  static inline (usar em TODAS as funções deste arquivo)
- *      static → a função é privada de cada .c que inclui o .h. Se dois .c
- *               incluíssem uma função comum, o link daria "multiple
- *               definition"; com static cada um tem a sua cópia.
- *      inline → sugestão para o compilador colar o corpo da função onde ela
- *               é chamada, em vez de fazer a chamada (bom para funções curtas
- *               e muito usadas). É só sugestão: o resultado é o mesmo.
- *      Juntos   também evitam o aviso "defined but not used" para funções
- *               que o main.c não usar. Exige C99 ou mais novo (o GCC do
- *               Code::Blocks já usa por padrão).
- *
- *  #ifndef / #define / #endif (include guard, no topo e no fim do arquivo)
- *      Impede que o MESMO .c receba este arquivo duas vezes (ex.: astar.h e
- *      main.c incluem estado.h). O static resolve outro problema: conflito
- *      ENTRE .c diferentes.
- *
- *  Cuidado: variável global no .h
- *      Uma variável "static" aqui também vira uma cópia por .c, e cada cópia
- *      muda sozinha. Não guardar estado mutável (fila, visitados, contadores)
- *      como global no .h: criar a struct em quem usa e passar um ponteiro
- *      para as funções.
- *      Ex.:  Visitados v;  visitados_iniciar(&v);
+ *      cenarios_listar()  imprime a lista de cenários do menu, com o nome de cada coluna
+ *      cenario_obter()    devolve o cenário de número 1..NUM_CENARIOS (NULL se fora da faixa)
+ *      cenario_valido()   1 se a entrada e a saída não são parede no labirinto em uso
  * ============================================================================
  */
 
@@ -116,8 +65,6 @@ typedef struct {
 
 #define NUM_CENARIOS 9
 
-/* ============================== Implementação ============================== */
-
 /* Só leitura (const), então pode ficar global no .h sem o problema da cópia por .c. */
 static const Cenario cenarios[NUM_CENARIOS] = {
     {LAB_TRES_ROTAS, "Facil", 1, 0, 3, 1, "reta curta, so chao"},
@@ -133,6 +80,10 @@ static const Cenario cenarios[NUM_CENARIOS] = {
 };
 
 static inline void cenarios_listar(void) {
+	/* Cabeçalho com as mesmas larguras do printf de cada linha, para alinhar:
+	   "1) " = 3, nível = 7, labirinto = 13, "(l,c) -> (l,c)" = 14. */
+	printf("Posicoes em (linha,coluna), contando a partir de 0.\n\n");
+	printf("#  %-7s %-13s %-14s  %s\n", "Nivel", "Labirinto", "Entrada->Saida", "O que testa");
 	for (int i = 0; i < NUM_CENARIOS; i++) {
 		const Cenario *c = &cenarios[i];
 		printf("%d) %-7s %-13s (%d,%d) -> (%d,%d)  %s\n", i + 1, c->nivel,

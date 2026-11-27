@@ -32,65 +32,17 @@
  *
  *      Os #define ENTRADA_L/C e SAIDA_L/C valem só para o LAB_TRES_ROTAS.
  *
- *  ---------------------------------------------------------------------------
  *  Funções
- *  ---------------------------------------------------------------------------
- *
- *  int custo(int l, int c)
- *      Custo de entrar na célula (l, c): 1, 3 ou 5.
- *      Retorna -1 se a célula for parede ou estiver fora da matriz.
- *      Use para checar se um vizinho pode ser visitado e quanto custa.
- *
- *  int labirinto_usar(int indice)
- *      Passa a usar labirintos[indice] (LAB_TRES_ROTAS, LAB_ESPIRAL, ...).
- *      Retorna 1 se deu certo, 0 se o índice não existe (aí nada muda).
- *
- *  const char *labirinto_nome(int indice)
- *      Nome do labirinto para mostrar no menu ("?" se o índice não existe).
- *
- *  int eh_parede(int l, int c)
- *      Retorna 1 se (l, c) estiver dentro da matriz e for parede; 0 caso
- *      contrário.
- *
- *  char simbolo_simples(int l, int c)
- *      Caractere que representa a célula na impressão simples
- *      ('#', '.', ':', '~', 'E' ou 'S').
- *
- *  const char *simbolo_emoji(int l, int c)
- *      Texto (UTF-8) que representa a célula na impressão com emojis.
- *      Paredes com outra parede ao lado viram "———" (trecho horizontal);
- *      paredes isoladas na linha viram "|" (trecho vertical).
- *
- *  void imprimir_labirinto_simples(void)
- *      Imprime o labirinto com caracteres ASCII, com números de linha e
- *      coluna e uma legenda. Funciona em qualquer terminal (inclusive o
- *      console do Code::Blocks no Windows).
- *
- *  void imprimir_labirinto_emoji(void)
- *      Imprime o labirinto com | e — nas paredes e emojis na lama e na água.
- *      Usa o código ANSI "\033[nG" para colocar cada célula numa coluna fixa,
- *      então o alinhamento não depende de como o terminal mede cada emoji.
- *      Precisa de um terminal com UTF-8 e suporte a ANSI (Linux, VS Code /
- *      Codium, Windows Terminal).
- *
- *  ---------------------------------------------------------------------------
- *  Exemplo de uso
- *  ---------------------------------------------------------------------------
- *
- *      #include <stdio.h>
- *      #include "labirinto.h"
- *
- *      int main(void) {
- *          imprimir_labirinto_simples();
- *          printf("Custo de (3,3): %d\n", custo(2, 3));   // 5 (água)
- *          return 0;
- *      }
- *
- *  Compilar:  gcc main.c -o labirinto
- *
- *  Biblioteca em arquivo único: tudo (matriz e funções) fica aqui no .h.
- *  As funções são "static inline", então o .h pode ser incluído em mais de
- *  um .c sem dar erro de definição duplicada (cada .c recebe sua cópia).
+ *      labirinto_usar()              passa a usar labirintos[indice]; 0 se o índice não existe
+ *      labirinto_nome()              nome do labirinto para mostrar no menu
+ *      custo()                       custo de entrar em (l,c): 1, 3 ou 5; -1 se parede/fora
+ *      eh_parede()                   1 se (l,c) está dentro da matriz e é parede
+ *      simbolo_terreno()             caractere do terreno da célula (# . : ~)
+ *      simbolo_simples()             igual ao simbolo_terreno, mas com E e S do labirinto original
+ *      imprimir_labirinto_simples()  imprime o labirinto em ASCII, com legenda
+ *      imprimir_labirinto_cenario()  imprime com a entrada e a saída do cenário e o caminho (*)
+ *      simbolo_emoji()               texto da célula na impressão com emojis (parede vira ——— ou |)
+ *      imprimir_labirinto_emoji()    imprime com | e — nas paredes e emojis (precisa de UTF-8)
  * ============================================================================
  */
 
@@ -114,13 +66,6 @@
 #define SAIDA_C 6
 
 #include <stdio.h>
-
-/* ============================== Implementação ============================== */
-
-/* Para mudar o desenho de um labirinto, edite os números da sua matriz em
-   labirintos[] (0 parede, 1 chão, 3 lama, 5 água). Para criar outro, some
-   um bloco em labirintos[], um nome em nomes_labirintos[], um LAB_... e
-   aumente NUM_LABIRINTOS. */
 
 /* Texto de cada célula na impressão com emojis.
    Os emojis estão como escapes Unicode para funcionar mesmo que o arquivo
@@ -219,8 +164,6 @@ static inline const char *labirinto_nome(int indice) {
 	return nomes_labirintos[indice];
 }
 
-/* ---------- Consultas ---------- */
-
 static inline int custo(int l, int c) {
 	if (l < 0 || l >= LINHAS || c < 0 || c >= COLUNAS)
 		return -1;
@@ -234,8 +177,6 @@ static inline int eh_parede(int l, int c) {
 		return 0;
 	return labirinto[l][c] == PAREDE;
 }
-
-/* ---------- Impressão simples (# . : ~) ---------- */
 
 /* Símbolo só do terreno, sem E/S (usado quando a entrada e a saída vêm do cenário). */
 static inline char simbolo_terreno(int l, int c) {
@@ -275,8 +216,6 @@ static inline void imprimir_labirinto_simples(void) {
 	printf("\nLegenda: # parede | . chao (1) | : lama (3) | ~ agua (5) | E entrada | S saida\n");
 }
 
-/* ---------- Impressão de um cenário (E/S do cenário + caminho) ---------- */
-
 /* Igual à impressão simples, mas a entrada e a saída são as do cenário (e não
    os #define acima, que são só o cenário 5). no_caminho: matriz com 1 nas
    células do caminho encontrado (aparecem como '*'), ou NULL para não marcar. */
@@ -305,8 +244,6 @@ static inline void imprimir_labirinto_cenario(int entrada_l, int entrada_c, int 
 		printf(" | * caminho");
 	printf("\n");
 }
-
-/* ---------- Impressão com | — e emojis ---------- */
 
 static inline const char *simbolo_emoji(int l, int c) {
 	if (l == ENTRADA_L && c == ENTRADA_C)
