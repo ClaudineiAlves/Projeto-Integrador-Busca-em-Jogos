@@ -104,9 +104,9 @@ menu aberto. Ensaiar uma vez no computador da sala.
 3. **Cenário 5 (difícil)**: mostrar no labirinto marcado com `*` que o caminho
    desce pela esquerda (13 passos, custo 19) em vez da rota de 11 passos, que
    custa 21.
-4. **Opção 7**: rodar todos os cenários e mostrar as 6 linhas de métricas, que
+4. **Opção 10**: rodar todos os cenários e mostrar as 9 linhas de métricas, que
    são a tabela do relatório.
-5. Se perguntarem por letras ou números inválidos: digitar `abc` ou `9` no menu
+5. Se perguntarem por letras ou números inválidos: digitar `abc` ou `99` no menu
    e mostrar que o programa pede de novo, sem travar.
 
 ## Perguntas prováveis na arguição

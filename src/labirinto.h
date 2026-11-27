@@ -17,6 +17,21 @@
  *  A entrada fica em (ENTRADA_L, ENTRADA_C) e a saída em (SAIDA_L, SAIDA_C);
  *  na impressão elas aparecem como 'E' e 'S'.
  *
+ *  Vários labirintos, mesma grade
+ *      Há NUM_LABIRINTOS desenhos, todos 7x7, guardados em labirintos[].
+ *      O ponteiro "labirinto" aponta para o que está em uso (começa no
+ *      LAB_TRES_ROTAS); custo(), eh_parede() e as impressões leem sempre
+ *      dele. Cada cenário diz qual labirinto usa, e quem roda o cenário
+ *      chama labirinto_usar() antes (astar_executar já faz isso).
+ *
+ *      #  Nome            Formato
+ *      0  Tres rotas      corredores com 3 rotas e 3 becos (o original)
+ *      1  Espiral         um corredor só, enrolado até o meio
+ *      2  Quatro salas    4 salas 3x3 ligadas por 4 portas
+ *      3  Rio com ponte   campo sem paredes, cortado por um rio de água
+ *
+ *      Os #define ENTRADA_L/C e SAIDA_L/C valem só para o LAB_TRES_ROTAS.
+ *
  *  ---------------------------------------------------------------------------
  *  Funções
  *  ---------------------------------------------------------------------------
@@ -25,6 +40,13 @@
  *      Custo de entrar na célula (l, c): 1, 3 ou 5.
  *      Retorna -1 se a célula for parede ou estiver fora da matriz.
  *      Use para checar se um vizinho pode ser visitado e quanto custa.
+ *
+ *  int labirinto_usar(int indice)
+ *      Passa a usar labirintos[indice] (LAB_TRES_ROTAS, LAB_ESPIRAL, ...).
+ *      Retorna 1 se deu certo, 0 se o índice não existe (aí nada muda).
+ *
+ *  const char *labirinto_nome(int indice)
+ *      Nome do labirinto para mostrar no menu ("?" se o índice não existe).
  *
  *  int eh_parede(int l, int c)
  *      Retorna 1 se (l, c) estiver dentro da matriz e for parede; 0 caso
@@ -95,9 +117,10 @@
 
 /* ============================== Implementação ============================== */
 
-/* Para mudar o desenho do labirinto, edite os números da matriz abaixo
-   (0 parede, 1 chão, 3 lama, 5 água) e, se precisar, os #define de
-   entrada e saída acima. */
+/* Para mudar o desenho de um labirinto, edite os números da sua matriz em
+   labirintos[] (0 parede, 1 chão, 3 lama, 5 água). Para criar outro, some
+   um bloco em labirintos[], um nome em nomes_labirintos[], um LAB_... e
+   aumente NUM_LABIRINTOS. */
 
 /* Texto de cada célula na impressão com emojis.
    Os emojis estão como escapes Unicode para funcionar mesmo que o arquivo
@@ -110,20 +133,91 @@
 #define CEL_ENTRADA "E"
 #define CEL_SAIDA "S"
 
-/* Sem moldura de paredes: a borda da matriz já bloqueia (custo() devolve -1
-   fora dela). São 3 rotas da entrada à saída, com custos 19, 21 e 25. A mais
-   curta em passos (11, custo 21) NÃO é a mais barata (13 passos, custo 19),
-   e há 3 becos sem saída, um deles com água. */
-static int labirinto[LINHAS][COLUNAS] = {
-    /*  0  1  2  3  4  5  6 */
-    {0, 1, 3, 1, 1, 5, 1}, /* 0 */
-    {1, 1, 0, 0, 0, 0, 1}, /* 1  <- entrada em (1,0) */
-    {0, 1, 1, 5, 1, 0, 3}, /* 2 */
-    {0, 1, 0, 0, 1, 0, 1}, /* 3 */
-    {1, 3, 1, 1, 0, 0, 5}, /* 4 */
-    {1, 0, 5, 0, 3, 0, 1}, /* 5 */
-    {1, 1, 5, 1, 1, 1, 1}  /* 6  -> saída em (6,6) */
+/* Índices dos labirintos (posição em labirintos[]). */
+#define LAB_TRES_ROTAS 0
+#define LAB_ESPIRAL 1
+#define LAB_SALAS 2
+#define LAB_RIO 3
+#define NUM_LABIRINTOS 4
+
+/* Sem moldura de paredes em nenhum: a borda da matriz já bloqueia (custo()
+   devolve -1 fora dela). Só leitura (const), então pode ficar global no .h. */
+static const int labirintos[NUM_LABIRINTOS][LINHAS][COLUNAS] = {
+    /* LAB_TRES_ROTAS: 3 rotas da entrada à saída, com custos 19, 21 e 25. A
+       mais curta em passos (11, custo 21) NÃO é a mais barata (13 passos,
+       custo 19), e há 3 becos sem saída, um deles com água. */
+    {
+        /*  0  1  2  3  4  5  6 */
+        {0, 1, 3, 1, 1, 5, 1}, /* 0 */
+        {1, 1, 0, 0, 0, 0, 1}, /* 1  <- entrada em (1,0) */
+        {0, 1, 1, 5, 1, 0, 3}, /* 2 */
+        {0, 1, 0, 0, 1, 0, 1}, /* 3 */
+        {1, 3, 1, 1, 0, 0, 5}, /* 4 */
+        {1, 0, 5, 0, 3, 0, 1}, /* 5 */
+        {1, 1, 5, 1, 1, 1, 1}  /* 6  -> saída em (6,6) */
+    },
+    /* LAB_ESPIRAL: um único corredor que dá a volta por fora e vai
+       fechando até o meio. Não há escolha de rota; o que pesa é que a
+       distância de Manhattan fica muito abaixo do caminho real. */
+    {
+        /*  0  1  2  3  4  5  6 */
+        {1, 1, 1, 3, 1, 1, 1}, /* 0 */
+        {0, 0, 0, 0, 0, 0, 1}, /* 1 */
+        {1, 1, 3, 1, 1, 0, 1}, /* 2 */
+        {1, 0, 0, 0, 1, 0, 1}, /* 3 */
+        {1, 0, 1, 1, 1, 0, 1}, /* 4 */
+        {1, 0, 0, 0, 0, 0, 1}, /* 5 */
+        {1, 1, 1, 5, 1, 1, 1}  /* 6 */
+    },
+    /* LAB_SALAS: 4 salas 3x3 separadas pela linha 3 e pela coluna 3, com
+       uma porta em cada parede: (1,3), (3,1), (3,5) e (5,3). Indo de uma
+       sala para a oposta, as duas rotas têm o mesmo número de passos; o
+       terreno perto das portas é que decide. */
+    {
+        /*  0  1  2  3  4  5  6 */
+        {1, 1, 1, 0, 1, 1, 1}, /* 0 */
+        {1, 1, 3, 1, 1, 1, 1}, /* 1 */
+        {1, 5, 1, 0, 3, 1, 1}, /* 2 */
+        {0, 1, 0, 0, 0, 5, 0}, /* 3 */
+        {1, 1, 1, 0, 1, 1, 1}, /* 4 */
+        {1, 3, 1, 1, 1, 1, 1}, /* 5 */
+        {1, 1, 1, 0, 1, 1, 1}  /* 6 */
+    },
+    /* LAB_RIO: nenhuma parede. Um rio de água (2 células de largura) desce
+       pelas colunas 2 e 3 e só tem ponte na linha 6. Atravessar a nado é
+       curto mas caro; a ponte é longe mas barata. Faixas de lama nas
+       colunas 0 e 5 deixam um único caminho mais barato. */
+    {
+        /*  0  1  2  3  4  5  6 */
+        {1, 1, 5, 5, 1, 1, 1}, /* 0 */
+        {3, 1, 5, 5, 1, 3, 1}, /* 1 */
+        {3, 1, 5, 5, 1, 3, 1}, /* 2 */
+        {1, 1, 5, 5, 1, 1, 1}, /* 3 */
+        {3, 1, 5, 5, 1, 3, 1}, /* 4 */
+        {3, 1, 5, 5, 1, 3, 1}, /* 5 */
+        {3, 1, 1, 1, 1, 3, 1}  /* 6  <- ponte em (6,2) e (6,3) */
+    },
 };
+
+static const char *const nomes_labirintos[NUM_LABIRINTOS] = {
+    "Tres rotas", "Espiral", "Quatro salas", "Rio com ponte"};
+
+/* Labirinto em uso. É o único estado mutável do .h: só o main.c inclui este
+   arquivo, então existe uma cópia só. Trocar sempre por labirinto_usar(). */
+static const int (*labirinto)[COLUNAS] = labirintos[LAB_TRES_ROTAS];
+
+static inline int labirinto_usar(int indice) {
+	if (indice < 0 || indice >= NUM_LABIRINTOS)
+		return 0;
+	labirinto = labirintos[indice];
+	return 1;
+}
+
+static inline const char *labirinto_nome(int indice) {
+	if (indice < 0 || indice >= NUM_LABIRINTOS)
+		return "?";
+	return nomes_labirintos[indice];
+}
 
 /* ---------- Consultas ---------- */
 

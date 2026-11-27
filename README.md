@@ -8,7 +8,7 @@ Sistema em **C puro**, modular, que representa o estado de um jogo e encontra a 
 > **Simplificação do PI (aviso do Prof. Alexandre no Canvas, 30/10/2026):** não é mais necessário implementar a Busca em Largura (BFS) nem a Busca em Profundidade (DFS); **apenas a Busca A\***. Onde o enunciado pedia comparações entre as abordagens, também não precisa mais.
 > O enunciado vigente é o da **A2** (`enunciados/segundo-projeto-A2.pdf`). O do PI (`enunciados/projeto-integrador-PI.pdf`) fica só como histórico.
 
-**Jogo escolhido: Opção B, Grid Pathfinder.** O labirinto fica fixo no código, na biblioteca **`src/labirinto.h`**: uma matriz 7×7 em que o valor da célula é o custo (**chão 1, lama 3, água 5**, os do enunciado; `0` = parede), com entrada em (1,0) e saída em (6,6). A biblioteca traz `custo()`, `eh_parede()` e duas impressões (simples e com emojis). Não há leitura de mapa em arquivo.
+**Jogo escolhido: Opção B, Grid Pathfinder.** O labirinto fica fixo no código, na biblioteca **`src/labirinto.h`**: matrizes 7×7 em que o valor da célula é o custo (**chão 1, lama 3, água 5**, os do enunciado; `0` = parede). São 4 labirintos com a mesma grade e formatos diferentes: **Três rotas** (o original, entrada em (1,0) e saída em (6,6)), **Espiral**, **Quatro salas** e **Rio com ponte**; cada cenário diz qual usa. A biblioteca traz `custo()`, `eh_parede()`, `labirinto_usar()` e duas impressões (simples e com emojis). Não há leitura de mapa em arquivo.
 
 | Símbolo | Significado |
 |---|---|
@@ -62,12 +62,12 @@ Projeto-Integrador-Busca-em-Jogos/
 ### `src/`
 Código compatível com o **Code::Blocks**. **`main.c` é o único `.c`**; todo o resto são **bibliotecas de arquivo único** (`.h` com structs e funções `static inline`, no padrão do `labirinto.h`). Por isso basta abrir o `main.c` no Code::Blocks e apertar F9, sem projeto `.cbp`. Antes da entrega, compile e rode no Code::Blocks.
 
-Todas as bibliotecas estão implementadas e o `main.c` tem o menu: escolher um cenário (1 a 6) mostra o labirinto, o caminho encontrado e as 4 métricas; a opção 7 roda todos os cenários em sequência. Em cada `.h`, o cabeçalho explica o que o arquivo faz e as funções ficam abaixo da linha `Implementação`.
+Todas as bibliotecas estão implementadas e o `main.c` tem o menu: escolher um cenário (1 a 9) mostra o labirinto, o caminho encontrado e as 4 métricas; a opção 10 roda todos os cenários em sequência. Em cada `.h`, o cabeçalho explica o que o arquivo faz e as funções ficam abaixo da linha `Implementação`.
 
 | Arquivo | O que faz | Usa |
 |---|---|---|
 | `main.c` | Menu: escolhe o cenário, roda o A\*, mostra caminho e métricas | `cenarios`, `labirinto`, `astar`, `metricas` |
-| `labirinto.h` | Matriz 7×7, custos, `custo()`, `eh_parede()`, impressão (já pronto) | — |
+| `labirinto.h` | Os 4 labirintos 7×7, custos, `custo()`, `eh_parede()`, impressão (já pronto) | — |
 | `cenarios.h` | Os ≥ 5 cenários (fácil → difícil) | `labirinto` |
 | `estado.h` | Estado (linha, coluna) e nó de busca (g, h, f, profundidade, pai) | — |
 | `fila_prioridade.h` | Fronteira do A\*: sempre devolve o menor f | `estado` |

@@ -167,7 +167,8 @@ static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resulta
 	resultado->nos_criados = 0;
 	metricas_iniciar(&resultado->metricas);
 
-	if (!cenario_valido(cenario)) {
+	//O cenário diz em qual labirinto ele acontece: troca antes de validar.
+	if (cenario == NULL || !labirinto_usar(cenario->labirinto) || !cenario_valido(cenario)) {
 		metricas_parar(&resultado->metricas);
 		return 0;
 	}

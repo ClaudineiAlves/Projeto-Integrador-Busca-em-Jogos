@@ -102,7 +102,9 @@ static void rodar_cenario(int numero) {
 	char nome[32];
 	snprintf(nome, sizeof(nome), "Cenario %d", numero);
 
-	printf("\n--- %s (%s): %s ---\n", nome, cenario->nivel, cenario->descricao);
+	labirinto_usar(cenario->labirinto); //a impressão abaixo já é do labirinto do cenário
+	printf("\n--- %s (%s, labirinto %s): %s ---\n", nome, cenario->nivel,
+	       labirinto_nome(cenario->labirinto), cenario->descricao);
 	printf("Entrada (%d,%d) -> Saida (%d,%d)\n\n", cenario->entrada_l, cenario->entrada_c,
 	       cenario->saida_l, cenario->saida_c);
 	imprimir_labirinto_cenario(cenario->entrada_l, cenario->entrada_c, cenario->saida_l,
