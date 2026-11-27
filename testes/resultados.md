@@ -7,8 +7,11 @@
   (hash do commit), para os números serem reproduzíveis.
 -->
 
-Versão do código (commit): `TODO`
-Máquina / compilador usados para medir o tempo: `TODO`
+Versão do código (commit): `a5c7c0f` + A* e menu (ainda sem commit; trocar pelo hash do commit)
+Máquina / compilador usados para medir o tempo: Linux (kernel 7.2), GCC 16.2.1,
+`gcc -std=c99 -Wall -Wextra src/main.c` (sem otimização), tempo por `clock()`.
+**Medir de novo no Code::Blocks (Windows)** antes de passar para o relatório:
+lá o tempo vem do `QueryPerformanceCounter` e os valores mudam.
 
 ## Cenários
 
@@ -43,14 +46,36 @@ tem de achar exatamente este custo e esta profundidade; se não achar, há bug.
 
 ## Resultados
 
-| # | Achou? | Tempo (ms) | Nós expandidos | Profundidade (movimentos) | Custo total |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
-| 6 | | | | | |
+Saída da opção 7 do menu ("Rodar todos os cenarios"). Rodado 3 vezes: os nós,
+a profundidade e o custo não mudam; o tempo varia ±0,001 ms.
+
+| # | Achou? | Tempo (ms) | Nós expandidos | Profundidade (movimentos) | Custo total | Bate com o gabarito? |
+|---|---|---|---|---|---|---|
+| 1 | Sim | 0,007 | 3 | 3 | 3 | Sim |
+| 2 | Sim | 0,005 | 5 | 5 | 7 | Sim |
+| 3 | Sim | 0,008 | 11 | 7 | 11 | Sim |
+| 4 | Sim | 0,008 | 12 | 8 | 14 | Sim |
+| 5 | Sim | 0,010 | 24 | 13 | 19 | Sim |
+| 6 | Sim | 0,011 | 23 | 13 | 25 | Sim |
+
+Dados extras para a discussão crítica (não são das 4 métricas):
+
+| # | h(entrada) | Custo real | Nós criados (malloc) |
+|---|---|---|---|
+| 1 | 3 | 3 | 6 |
+| 2 | 5 | 7 | 7 |
+| 3 | 7 | 11 | 16 |
+| 4 | 2 | 14 | 17 |
+| 5 | 11 | 19 | 27 |
+| 6 | 5 | 25 | 27 |
+
+Em todos os cenários o caminho impresso é igual ao do gabarito.
+
+Teste de "sem solução" (feito numa cópia do labirinto, fora do repo): fechando
+com paredes as células (0,5), (1,6) e (6,5), a saída (6,6) fica isolada. O A*
+expande as 24 células alcançáveis, a fila esvazia e o programa imprime "Nao
+existe caminho da entrada ate a saida", sem vazamento de memória (testado com
+`-fsanitize=address`).
 
 ## Observações
 

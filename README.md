@@ -62,7 +62,7 @@ Projeto-Integrador-Busca-em-Jogos/
 ### `src/`
 Código compatível com o **Code::Blocks**. **`main.c` é o único `.c`**; todo o resto são **bibliotecas de arquivo único** (`.h` com structs e funções `static inline`, no padrão do `labirinto.h`). Por isso basta abrir o `main.c` no Code::Blocks e apertar F9, sem projeto `.cbp`. Antes da entrega, compile e rode no Code::Blocks.
 
-Os arquivos já existem como **esqueleto**: só os `#include` e comentários dizendo o que cada um precisa ter (marcados com `TODO(time)`). Nada está implementado. Em cada `.h`, as structs vão no topo e as funções abaixo da linha `Implementação`.
+Todas as bibliotecas estão implementadas e o `main.c` tem o menu: escolher um cenário (1 a 6) mostra o labirinto, o caminho encontrado e as 4 métricas; a opção 7 roda todos os cenários em sequência. Em cada `.h`, o cabeçalho explica o que o arquivo faz e as funções ficam abaixo da linha `Implementação`.
 
 | Arquivo | O que faz | Usa |
 |---|---|---|
@@ -71,7 +71,7 @@ Os arquivos já existem como **esqueleto**: só os `#include` e comentários diz
 | `cenarios.h` | Os ≥ 5 cenários (fácil → difícil) | `labirinto` |
 | `estado.h` | Estado (linha, coluna) e nó de busca (g, h, f, profundidade, pai) | — |
 | `fila_prioridade.h` | Fronteira do A\*: sempre devolve o menor f | `estado` |
-| `visitados.h` | Células fechadas e melhor g por célula | `labirinto` |
+| `visitados.h` | Células fechadas e melhor g por célula | `estado`, `labirinto` |
 | `vizinhos.h` | Transições válidas e custo de cada passo | `estado`, `labirinto` |
 | `heuristica.h` | h(n) admissível | `estado`, `labirinto` |
 | `metricas.h` | Tempo (ms), nós expandidos, profundidade, custo | — |

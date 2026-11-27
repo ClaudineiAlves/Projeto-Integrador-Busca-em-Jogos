@@ -143,11 +143,8 @@ static inline int eh_parede(int l, int c) {
 
 /* ---------- Impressão simples (# . : ~) ---------- */
 
-static inline char simbolo_simples(int l, int c) {
-	if (l == ENTRADA_L && c == ENTRADA_C)
-		return 'E';
-	if (l == SAIDA_L && c == SAIDA_C)
-		return 'S';
+/* Símbolo só do terreno, sem E/S (usado quando a entrada e a saída vêm do cenário). */
+static inline char simbolo_terreno(int l, int c) {
 	switch (labirinto[l][c]) {
 		case PAREDE:
 			return '#';
@@ -162,6 +159,14 @@ static inline char simbolo_simples(int l, int c) {
 	}
 }
 
+static inline char simbolo_simples(int l, int c) {
+	if (l == ENTRADA_L && c == ENTRADA_C)
+		return 'E';
+	if (l == SAIDA_L && c == SAIDA_C)
+		return 'S';
+	return simbolo_terreno(l, c);
+}
+
 static inline void imprimir_labirinto_simples(void) {
 	printf("   ");
 	for (int c = 0; c < COLUNAS; c++)
@@ -174,6 +179,37 @@ static inline void imprimir_labirinto_simples(void) {
 		printf("\n");
 	}
 	printf("\nLegenda: # parede | . chao (1) | : lama (3) | ~ agua (5) | E entrada | S saida\n");
+}
+
+/* ---------- Impressão de um cenário (E/S do cenário + caminho) ---------- */
+
+/* Igual à impressão simples, mas a entrada e a saída são as do cenário (e não
+   os #define acima, que são só o cenário 5). no_caminho: matriz com 1 nas
+   células do caminho encontrado (aparecem como '*'), ou NULL para não marcar. */
+static inline void imprimir_labirinto_cenario(int entrada_l, int entrada_c, int saida_l,
+                                              int saida_c, int no_caminho[LINHAS][COLUNAS]) {
+	printf("   ");
+	for (int c = 0; c < COLUNAS; c++)
+		printf("%d ", c);
+	printf("\n");
+	for (int l = 0; l < LINHAS; l++) {
+		printf("%d  ", l);
+		for (int c = 0; c < COLUNAS; c++) {
+			char simbolo = simbolo_terreno(l, c);
+			if (no_caminho != NULL && no_caminho[l][c])
+				simbolo = '*';
+			if (l == entrada_l && c == entrada_c)
+				simbolo = 'E';
+			if (l == saida_l && c == saida_c)
+				simbolo = 'S';
+			printf("%c ", simbolo);
+		}
+		printf("\n");
+	}
+	printf("\nLegenda: # parede | . chao (1) | : lama (3) | ~ agua (5) | E entrada | S saida");
+	if (no_caminho != NULL)
+		printf(" | * caminho");
+	printf("\n");
 }
 
 /* ---------- Impressão com | — e emojis ---------- */
