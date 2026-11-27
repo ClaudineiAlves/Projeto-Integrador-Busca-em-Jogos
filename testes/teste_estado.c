@@ -1,7 +1,5 @@
 /*
  * Teste isolado do estado.h (NAO faz parte da entrega).
- * Compilar e rodar a partir da raiz do projeto:
- *     gcc -std=c99 -Wall -Wextra testes/teste_estado.c -o build/teste_estado && ./build/teste_estado
  */
 
 #include <assert.h> //permite utilizar a função assert(), que verifica se uma condição é verdadeira.
