@@ -7,11 +7,13 @@
   (hash do commit), para os números serem reproduzíveis.
 -->
 
-Versão do código (commit): `90fc8b3` + labirintos novos (ainda sem commit; trocar pelo hash do commit)
-Máquina / compilador usados para medir o tempo: Linux (kernel 7.2), GCC 16.2.1,
+Versão do código (commit): `46144af` + comentários e cabeçalho do menu (ainda sem
+commit; a busca é a mesma).
+Máquina / compilador usados para medir o tempo: notebook com AMD Ryzen 5 5625U e
+16 GB de RAM, Arch Linux (kernel 7.2), GCC 16.2.1,
 `gcc -std=c99 -Wall -Wextra src/main.c` (sem otimização), tempo por `clock()`.
-**Medir de novo no Code::Blocks (Windows)** antes de passar para o relatório:
-lá o tempo vem do `QueryPerformanceCounter` e os valores mudam.
+Se medirem no Code::Blocks (Windows), o tempo vem do `QueryPerformanceCounter` e
+os valores mudam; as outras colunas, não.
 
 ## Cenários
 
@@ -75,20 +77,21 @@ tem de achar exatamente este custo e esta profundidade; se não achar, há bug.
 
 ## Resultados
 
-Saída da opção 10 do menu ("Rodar todos os cenarios"). Rodado 3 vezes: os nós,
-a profundidade e o custo não mudam; o tempo varia ±0,001 ms.
+Saída da opção 10 do menu ("Rodar todos os cenarios"). Rodado 11 vezes; o tempo
+é a mediana. Os nós, a profundidade e o custo não mudam; o tempo varia até
+0,003 ms.
 
 | # | Achou? | Tempo (ms) | Nós expandidos | Profundidade (movimentos) | Custo total | Bate com o gabarito? |
 |---|---|---|---|---|---|---|
-| 1 | Sim | 0,007 | 3 | 3 | 3 | Sim |
+| 1 | Sim | 0,008 | 3 | 3 | 3 | Sim |
 | 2 | Sim | 0,005 | 5 | 5 | 7 | Sim |
 | 3 | Sim | 0,008 | 11 | 7 | 11 | Sim |
-| 4 | Sim | 0,008 | 12 | 8 | 14 | Sim |
+| 4 | Sim | 0,007 | 12 | 8 | 14 | Sim |
 | 5 | Sim | 0,010 | 24 | 13 | 19 | Sim |
 | 6 | Sim | 0,011 | 23 | 13 | 25 | Sim |
-| 7 | Sim | 0,016 | 30 | 30 | 38 | Sim |
-| 8 | Sim | 0,024 | 23 | 8 | 12 | Sim |
-| 9 | Sim | 0,031 | 20 | 12 | 12 | Sim |
+| 7 | Sim | 0,010 | 30 | 30 | 38 | Sim |
+| 8 | Sim | 0,015 | 23 | 8 | 12 | Sim |
+| 9 | Sim | 0,019 | 20 | 12 | 12 | Sim |
 
 Dados extras para a discussão crítica (não são das 4 métricas):
 

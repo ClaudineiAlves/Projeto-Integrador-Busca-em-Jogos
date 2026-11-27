@@ -36,8 +36,9 @@ der outro limite.
 
 ### 2. Modelagem (Alves)
 
-- **Estado** = célula (linha, coluna). Labirinto 7×7, 16 paredes, **33
-  estados**.
+- **Estado** = célula (linha, coluna). São **4 labirintos 7×7** (Três rotas,
+  Espiral, Quatro salas e Rio com ponte), de **31 a 49 estados** conforme o
+  número de paredes.
 - **Estado inicial** = entrada do cenário; **objetivo** = estado igual à saída.
 - **Transições**: cima, baixo, esquerda, direita, só se o destino está dentro
   da matriz e não é parede.
@@ -79,14 +80,19 @@ der outro limite.
 
 ### 6. Resultados e discussão crítica (Alves)
 
-- **Completude**: achou a saída nos 6 cenários; sem caminho, a fila esvazia e o
-  programa avisa (testado com a saída cercada).
-- **Otimalidade**: custo e profundidade iguais ao gabarito nos 6. Nos cenários 5
-  e 6, escolheu a rota de 13 passos e não a de 11, porque é mais barata.
-- **Recursos**: os nós expandidos sobem de 3 (fácil) para 24 (difícil), de 33
-  estados. O que mais pesa é o erro da heurística: no cenário 4, h = 2 contra 14
-  reais, e são 12 nós para um caminho de 8.
-- O tempo fica abaixo de 0,02 ms. Por isso, a métrica mais confiável para
+- **Completude**: achou a saída nos 9 cenários, nos 4 labirintos; sem caminho,
+  a fila esvazia e o programa avisa (testado com a saída cercada).
+- **Otimalidade**: custo e profundidade iguais ao gabarito nos 9. Nos cenários 5
+  e 6, escolheu a rota de 13 passos e não a de 11, porque é mais barata. No 9,
+  deu a volta pela ponte (12 passos, custo 12) em vez de nadar (6 passos, custo
+  14).
+- **Recursos**: no labirinto Três rotas, os nós expandidos sobem de 3 (fácil)
+  para 24 (difícil), de 33 estados. O que mais pesa é o erro da heurística: no
+  cenário 4, h = 2 contra 14 reais, e são 12 nós para um caminho de 8.
+- O erro só custa nós quando há rota errada para explorar: na Espiral, h = 6
+  contra 38 reais (o maior erro), mas os 30 nós expandidos são o próprio caminho,
+  porque só existe um corredor.
+- O tempo fica entre 0,005 e 0,019 ms. Por isso, a métrica mais confiável para
   comparar os cenários é o número de nós expandidos.
 
 ## Demonstração ao vivo
@@ -104,9 +110,11 @@ menu aberto. Ensaiar uma vez no computador da sala.
 3. **Cenário 5 (difícil)**: mostrar no labirinto marcado com `*` que o caminho
    desce pela esquerda (13 passos, custo 19) em vez da rota de 11 passos, que
    custa 21.
-4. **Opção 10**: rodar todos os cenários e mostrar as 9 linhas de métricas, que
+4. **Cenário 9 (difícil, Rio com ponte)**: mostrar que o A\* dá a volta pela
+   ponte (12 passos, custo 12) em vez de atravessar a nado (6 passos, custo 14).
+5. **Opção 10**: rodar todos os cenários e mostrar as 9 linhas de métricas, que
    são a tabela do relatório.
-5. Se perguntarem por letras ou números inválidos: digitar `abc` ou `99` no menu
+6. Se perguntarem por letras ou números inválidos: digitar `abc` ou `99` no menu
    e mostrar que o programa pede de novo, sem travar.
 
 ## Perguntas prováveis na arguição
