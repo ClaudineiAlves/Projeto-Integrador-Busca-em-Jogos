@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  labirinto.h — Biblioteca do labirinto (arquivo único) 7x7 com custos de terreno
+ *  labirinto.h — Biblioteca do labirinto 7x7 com custos de terreno
  * ============================================================================
  *
  *  O labirinto é uma matriz de inteiros LINHAS x COLUNAS (7 x 7). Cada
@@ -89,8 +89,8 @@
    devolve -1 fora dela). Só leitura (const), então pode ficar global no .h. */
 static const int labirintos[NUM_LABIRINTOS][LINHAS][COLUNAS] = {
     /* LAB_TRES_ROTAS: 3 rotas da entrada à saída, com custos 19, 21 e 25. A
-       mais curta em passos (11, custo 21) NÃO é a mais barata (13 passos,
-       custo 19), e há 3 becos sem saída, um deles com água. */
+	   mais curta em passos (11, custo 21) NÃO é a mais barata (13 passos,
+	   custo 19), e há 3 becos sem saída, um deles com água. */
     {
         /*  0  1  2  3  4  5  6 */
         {0, 1, 3, 1, 1, 5, 1}, /* 0 */
@@ -102,8 +102,8 @@ static const int labirintos[NUM_LABIRINTOS][LINHAS][COLUNAS] = {
         {1, 1, 5, 1, 1, 1, 1}  /* 6  -> saída em (6,6) */
     },
     /* LAB_ESPIRAL: um único corredor que dá a volta por fora e vai
-       fechando até o meio. Não há escolha de rota; o que pesa é que a
-       distância de Manhattan fica muito abaixo do caminho real. */
+	   fechando até o meio. Não há escolha de rota; o que pesa é que a
+	   distância de Manhattan fica muito abaixo do caminho real. */
     {
         /*  0  1  2  3  4  5  6 */
         {1, 1, 1, 3, 1, 1, 1}, /* 0 */
@@ -115,9 +115,9 @@ static const int labirintos[NUM_LABIRINTOS][LINHAS][COLUNAS] = {
         {1, 1, 1, 5, 1, 1, 1}  /* 6 */
     },
     /* LAB_SALAS: 4 salas 3x3 separadas pela linha 3 e pela coluna 3, com
-       uma porta em cada parede: (1,3), (3,1), (3,5) e (5,3). Indo de uma
-       sala para a oposta, as duas rotas têm o mesmo número de passos; o
-       terreno perto das portas é que decide. */
+	   uma porta em cada parede: (1,3), (3,1), (3,5) e (5,3). Indo de uma
+	   sala para a oposta, as duas rotas têm o mesmo número de passos; o
+	   terreno perto das portas é que decide. */
     {
         /*  0  1  2  3  4  5  6 */
         {1, 1, 1, 0, 1, 1, 1}, /* 0 */
@@ -129,9 +129,9 @@ static const int labirintos[NUM_LABIRINTOS][LINHAS][COLUNAS] = {
         {1, 1, 1, 0, 1, 1, 1}  /* 6 */
     },
     /* LAB_RIO: nenhuma parede. Um rio de água (2 células de largura) desce
-       pelas colunas 2 e 3 e só tem ponte na linha 6. Atravessar a nado é
-       curto mas caro; a ponte é longe mas barata. Faixas de lama nas
-       colunas 0 e 5 deixam um único caminho mais barato. */
+	   pelas colunas 2 e 3 e só tem ponte na linha 6. Atravessar a nado é
+	   curto mas caro; a ponte é longe mas barata. Faixas de lama nas
+	   colunas 0 e 5 deixam um único caminho mais barato. */
     {
         /*  0  1  2  3  4  5  6 */
         {1, 1, 5, 5, 1, 1, 1}, /* 0 */
@@ -144,8 +144,8 @@ static const int labirintos[NUM_LABIRINTOS][LINHAS][COLUNAS] = {
     },
 };
 
-static const char *const nomes_labirintos[NUM_LABIRINTOS] = {
-    "Tres rotas", "Espiral", "Quatro salas", "Rio com ponte"};
+static const char *const nomes_labirintos[NUM_LABIRINTOS] = {"Tres rotas", "Espiral",
+                                                             "Quatro salas", "Rio com ponte"};
 
 /* Labirinto em uso. É o único estado mutável do .h: só o main.c inclui este
    arquivo, então existe uma cópia só. Trocar sempre por labirinto_usar(). */

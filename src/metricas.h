@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  metricas.h — Biblioteca (arquivo único): métricas de cada execução
+ *  metricas.h — Biblioteca : métricas de cada execução
  * ============================================================================
  *
  *      Mede e imprime as 4 métricas:

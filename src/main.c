@@ -2,8 +2,6 @@
  * ============================================================================
  *  main.c — Ponto de entrada: menu do programa
  * ============================================================================
- *  Como funciona uma biblioteca só em .h
- *  ---------------------------------------------------------------------------
  *
  *  Structs e funções ficam no próprio .h, sem um .c separado. Cada
  *  #include "x.h" cola o conteúdo de x.h neste arquivo antes de compilar.
@@ -26,7 +24,6 @@
  *      Uma variável "static" num .h também vira uma cópia por .c, e cada
  *      cópia muda sozinha. Por isso fila, visitados e métricas não são
  *      globais: são criadas em quem usa e passadas por ponteiro.
- *      Ex.:  Visitados v;  visitados_iniciar(&v);
  * ============================================================================
  */
 

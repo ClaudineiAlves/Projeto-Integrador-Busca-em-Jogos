@@ -3,8 +3,7 @@
  *  cenarios.h — Biblioteca (arquivo único): cenários de teste (≥ 5)
  * ============================================================================
  *
- *  Responsabilidade
- *      Definir os cenários que o programa resolve e que vão para a tabela do
+ *      Define os cenários que o programa resolve e que vão para a tabela do
  *      relatório. O enunciado pede pelo menos 5, com complexidade crescente.
  *
  *  ---------------------------------------------------------------------------
@@ -72,7 +71,7 @@ static const Cenario cenarios[NUM_CENARIOS] = {
     {LAB_TRES_ROTAS, "Medio", 4, 0, 0, 3, "mais longo, duas lamas, varias rotas"},
     {LAB_TRES_ROTAS, "Medio", 4, 3, 3, 4, "saida logo atras da parede: precisa dar a volta"},
     {LAB_TRES_ROTAS, "Dificil", ENTRADA_L, ENTRADA_C, SAIDA_L, SAIDA_C,
-     "labirinto inteiro: a rota mais curta nao e a mais barata"},
+	 "labirinto inteiro: a rota mais curta nao e a mais barata"},
     {LAB_TRES_ROTAS, "Dificil", 2, 4, 5, 4, "comeca num beco com agua; rota curta e armadilha"},
     {LAB_ESPIRAL, "Medio", 0, 0, 4, 2, "um corredor so ate o meio: Manhattan 6, real 30 passos"},
     {LAB_SALAS, "Medio", 1, 1, 5, 5, "duas portas com os mesmos passos: o terreno decide"},

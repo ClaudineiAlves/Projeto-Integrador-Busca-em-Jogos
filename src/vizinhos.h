@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  vizinhos.h — Biblioteca (arquivo único): transições válidas
+ *  vizinhos.h — Biblioteca : transições válidas
  * ============================================================================
  *
  *      Dado um estado (linha, coluna), dizer para quais células o agente

@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  estado.h — Biblioteca (arquivo único): estado do problema e nó de busca
+ *  estado.h — Biblioteca : estado do problema e nó de busca
  * ============================================================================
  *  Define COMO o programa representa o problema:
  *        - Estado: ONDE o agente está (linha e coluna no labirinto).
@@ -38,8 +38,8 @@
 //  Esta parte serve para saber em qual célula ele está, como por exemplo: linha = 1, coluna = 0,
 //  ficaria célula (1,0) Exemplo: linha = 1, coluna = 0  →  célula (1,0).
 typedef struct {
-	int linha;  //de cima para baixo, começando em 0
-	int coluna; //da esquerda para a direita
+	int linha;  // de cima para baixo, começando em 0
+	int coluna; // da esquerda para a direita
 } Estado;
 
 // ACAO — o movimento que levou de um nó ao nó seguinte.
@@ -49,14 +49,14 @@ typedef enum { ACAO_NENHUMA = 0, ACAO_CIMA, ACAO_BAIXO, ACAO_ESQUERDA, ACAO_DIRE
 
 // NO é um "ponto de decisão" da busca. É o estado mais tudo o que o A* precisa saber sobre ele.
 typedef struct No {
-	Estado estado;  // onde o agente está neste nó
-	struct No *pai; // nó de onde viemos (NULL no nó da entrada), seguindo os pais de trás para
-	                // frente, reconstruímos o caminho completo
-	Acao acao;                   // movimento feito para sair do pai e chegar aqui
-	int custo_g;                 // g: soma dos custos dos terrenos pisados até aqui
-	int estimativa_h;            // h: estimativa do custo que falta até a saída
-	int prioridade_f;            // f = g + h: define a ordem na fila de prioridade
-	int profundidade;            // quantos movimentos foram feitos desde a entrada
+	Estado estado;    // onde o agente está neste nó
+	struct No *pai;   // nó de onde viemos (NULL no nó da entrada), seguindo os pais de trás para
+	                  // frente, reconstruímos o caminho completo
+	Acao acao;        // movimento feito para sair do pai e chegar aqui
+	int custo_g;      // g: soma dos custos dos terrenos pisados até aqui
+	int estimativa_h; // h: estimativa do custo que falta até a saída
+	int prioridade_f; // f = g + h: define a ordem na fila de prioridade
+	int profundidade; // quantos movimentos foram feitos desde a entrada
 	struct No *proximo_da_lista; // USO INTERNO: liga todos os nós criados numa lista, para liberar
 	                             // a memória no fim
 } No;

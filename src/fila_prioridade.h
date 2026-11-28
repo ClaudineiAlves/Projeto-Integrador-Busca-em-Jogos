@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  fila_prioridade.h — Biblioteca (arquivo único): fronteira do A*
+ *  fila_prioridade.h — Biblioteca : fronteira do A*
  * ============================================================================
  *
  *      Guarda os nós que ainda vão ser expandidos e sempre devolve o de

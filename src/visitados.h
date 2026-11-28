@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  visitados.h — Biblioteca (arquivo único): estados visitados
+ *  visitados.h — Biblioteca: estados visitados
  * ============================================================================
  *
  *      Verificar se já passou por esta célula, para o A* não entrar

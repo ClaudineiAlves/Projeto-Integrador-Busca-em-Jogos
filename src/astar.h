@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  astar.h — Biblioteca (arquivo único): busca A*
+ *  astar.h — Biblioteca: busca A*
  * ============================================================================
  *
  *      Encontra o caminho de MENOR CUSTO da entrada até a saída de um
@@ -28,41 +28,41 @@
 #include "visitados.h"
 #include "vizinhos.h"
 
-//PASSO DO CAMINHO: uma posição do caminho final + o movimento que levou até ela.
+// PASSO DO CAMINHO: uma posição do caminho final + o movimento que levou até ela.
 typedef struct {
-	Estado estado; //célula desta posição do caminho
-	Acao acao;     //movimento feito para chegar aqui (ACAO_NENHUMA na entrada)
+	Estado estado; // célula desta posição do caminho
+	Acao acao;     // movimento feito para chegar aqui (ACAO_NENHUMA na entrada)
 } PassoCaminho;
 
-//RESULTADO DA BUSCA: tudo o que o main.c precisa receber do A*.
-//Quem chama astar_executar() é dono do resultado e precisa chamar
-//astar_liberar_resultado() no fim (é ele que dá free no caminho).
+// RESULTADO DA BUSCA: tudo o que o main.c precisa receber do A*.
+// Quem chama astar_executar() é dono do resultado e precisa chamar
+// astar_liberar_resultado() no fim (é ele que dá free no caminho).
 typedef struct {
-	int achou;             //1 = achou a saída, 0 = não achou (fila esvaziou)
-	int faltou_memoria;    //1 = a busca parou no meio porque um malloc falhou
-	PassoCaminho *caminho; //vetor (malloc) da entrada até a saída; NULL se não achou
-	int tamanho_caminho;   //quantas posições o caminho tem (= profundidade + 1)
-	int nos_criados;       //quantos nós foram alocados na busca (memória usada)
-	Metricas metricas;     //as 4 métricas: tempo, nós expandidos, profundidade, custo
+	int achou;             // 1 = achou a saída, 0 = não achou (fila esvaziou)
+	int faltou_memoria;    // 1 = a busca parou no meio porque um malloc falhou
+	PassoCaminho *caminho; // vetor (malloc) da entrada até a saída; NULL se não achou
+	int tamanho_caminho;   // quantas posições o caminho tem (= profundidade + 1)
+	int nos_criados;       // quantos nós foram alocados na busca (memória usada)
+	Metricas metricas;     // as 4 métricas: tempo, nós expandidos, profundidade, custo
 } ResultadoBusca;
 
-//FUNÇÕES INTERNAS (usadas só dentro deste arquivo)--------------------
+// FUNÇÕES INTERNAS (usadas só dentro deste arquivo)--------------------
 
-//Copia o caminho do nó da saída até a entrada para um vetor, já na ordem certa
+// Copia o caminho do nó da saída até a entrada para um vetor, já na ordem certa
 //(entrada primeiro). Precisa ser feito ANTES de registro_liberar, porque depois
-//disso os nós (e os ponteiros "pai") deixam de existir.
-//Devolve 1 se deu certo, 0 se faltou memória.
+// disso os nós (e os ponteiros "pai") deixam de existir.
+// Devolve 1 se deu certo, 0 se faltou memória.
 static inline int astar_reconstruir_caminho(const No *no_saida, ResultadoBusca *resultado) {
-	//PASSO 1: o caminho tem profundidade + 1 posições (a entrada conta como uma).
+	// PASSO 1: o caminho tem profundidade + 1 posições (a entrada conta como uma).
 	int tamanho = no_saida->profundidade + 1;
 
-	//PASSO 2: pedir memória para o vetor.
+	// PASSO 2: pedir memória para o vetor.
 	PassoCaminho *caminho = (PassoCaminho *)malloc(tamanho * sizeof(PassoCaminho));
 	if (caminho == NULL)
 		return 0;
 
-	//PASSO 3: seguir os pais da saída até a entrada, preenchendo o vetor de trás
-	//para frente. Assim não precisa inverter a ordem depois.
+	// PASSO 3: seguir os pais da saída até a entrada, preenchendo o vetor de trás
+	// para frente. Assim não precisa inverter a ordem depois.
 	const No *no_atual = no_saida;
 	for (int posicao = tamanho - 1; posicao >= 0; posicao--) {
 		caminho[posicao].estado = no_atual->estado;
@@ -75,25 +75,25 @@ static inline int astar_reconstruir_caminho(const No *no_saida, ResultadoBusca *
 	return 1;
 }
 
-//FUNÇÕES PÚBLICAS (as que o main.c usa)-----------------------------
+// FUNÇÕES PÚBLICAS (as que o main.c usa)-----------------------------
 
-//Roda o A* no cenário e preenche o resultado. Devolve 1 se achou a saída, 0 se não.
+// Roda o A* no cenário e preenche o resultado. Devolve 1 se achou a saída, 0 se não.
 //
-//Como o A* trata uma célula alcançada de novo:
-//  - melhor_g[l][c] guarda o menor g já visto para cada célula. Um vizinho só
-//    entra na fila se chegou por um caminho MAIS BARATO que o melhor conhecido;
-//    caminhos piores são descartados antes de criar o nó.
-//  - A fila não tem "atualizar prioridade". Quando aparece um caminho melhor, um
-//    nó novo é inserido e o antigo fica lá dentro. Quando o antigo sair da fila,
-//    a célula já estará fechada e ele é só descartado.
-//  - Uma célula fechada nunca é reaberta: como a heurística é consistente
-//    (heuristica.h), quando uma célula sai da fila pela 1ª vez o g dela já é o
-//    menor possível.
+// Como o A* trata uma célula alcançada de novo:
+//   - melhor_g[l][c] guarda o menor g já visto para cada célula. Um vizinho só
+//     entra na fila se chegou por um caminho MAIS BARATO que o melhor conhecido;
+//     caminhos piores são descartados antes de criar o nó.
+//   - A fila não tem "atualizar prioridade". Quando aparece um caminho melhor, um
+//     nó novo é inserido e o antigo fica lá dentro. Quando o antigo sair da fila,
+//     a célula já estará fechada e ele é só descartado.
+//   - Uma célula fechada nunca é reaberta: como a heurística é consistente
+//     (heuristica.h), quando uma célula sai da fila pela 1ª vez o g dela já é o
+//     menor possível.
 static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resultado) {
 	if (resultado == NULL)
 		return 0;
 
-	//Resultado começa "vazio" (não achou, sem caminho).
+	// Resultado começa "vazio" (não achou, sem caminho).
 	resultado->achou = 0;
 	resultado->faltou_memoria = 0;
 	resultado->caminho = NULL;
@@ -101,7 +101,7 @@ static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resulta
 	resultado->nos_criados = 0;
 	metricas_iniciar(&resultado->metricas);
 
-	//O cenário diz em qual labirinto ele acontece: troca antes de validar.
+	// O cenário diz em qual labirinto ele acontece: troca antes de validar.
 	if (cenario == NULL || !labirinto_usar(cenario->labirinto) || !cenario_valido(cenario)) {
 		metricas_parar(&resultado->metricas);
 		return 0;
@@ -110,10 +110,10 @@ static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resulta
 	Estado entrada = estado_criar(cenario->entrada_l, cenario->entrada_c);
 	Estado saida = estado_criar(cenario->saida_l, cenario->saida_c);
 
-	//PASSO 1: iniciar as estruturas da busca (todas locais, nada global).
-	RegistroNos registro; //dono de todos os nós criados
-	FilaPrioridade fila;  //fronteira: sempre devolve o menor f
-	Visitados fechados;   //células já expandidas
+	// PASSO 1: iniciar as estruturas da busca (todas locais, nada global).
+	RegistroNos registro; // dono de todos os nós criados
+	FilaPrioridade fila;  // fronteira: sempre devolve o menor f
+	Visitados fechados;   // células já expandidas
 	int melhor_g[LINHAS][COLUNAS];
 
 	registro_iniciar(&registro);
@@ -131,7 +131,7 @@ static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resulta
 	//"m" da heurística: calculado uma vez só, como pede heuristica.h.
 	int custo_minimo = heuristica_custo_minimo();
 
-	//PASSO 2: nó da entrada (g = 0, h = h(entrada)) vai para a fila.
+	// PASSO 2: nó da entrada (g = 0, h = h(entrada)) vai para a fila.
 	No *no_entrada = no_criar(&registro, entrada, NULL, ACAO_NENHUMA, 0,
 	                          heuristica_calcular(&entrada, &saida, custo_minimo));
 	if (no_entrada == NULL || !fila_inserir(&fila, no_entrada))
@@ -139,7 +139,7 @@ static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resulta
 	else
 		melhor_g[entrada.linha][entrada.coluna] = 0;
 
-	//PASSO 3: enquanto houver nós na fronteira (e memória).
+	// PASSO 3: enquanto houver nós na fronteira (e memória).
 	while (!resultado->faltou_memoria && !fila_vazia(&fila)) {
 		//(a) tira o nó de menor f.
 		No *atual = fila_remover_menor(&fila);
@@ -171,19 +171,19 @@ static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resulta
 		for (int i = 0; i < quantidade; i++) {
 			Estado destino = estado_criar(vizinhos[i].linha, vizinhos[i].coluna);
 
-			//Célula já fechada: já tem o menor custo, não precisa voltar.
+			// Célula já fechada: já tem o menor custo, não precisa voltar.
 			if (visitados_ja_visitou(&fechados, &destino))
 				continue;
 
-			//g do vizinho = g do atual + custo do terreno de destino.
+			// g do vizinho = g do atual + custo do terreno de destino.
 			int novo_g = atual->custo_g + vizinhos[i].custo;
 
-			//Já existe um caminho igual ou mais barato até essa célula: descarta.
+			// Já existe um caminho igual ou mais barato até essa célula: descarta.
 			int g_conhecido = melhor_g[destino.linha][destino.coluna];
 			if (g_conhecido != -1 && novo_g >= g_conhecido)
 				continue;
 
-			//Caminho mais barato: cria o nó e coloca na fila.
+			// Caminho mais barato: cria o nó e coloca na fila.
 			int h = heuristica_calcular(&destino, &saida, custo_minimo);
 			No *filho = no_criar(&registro, destino, atual, vizinhos[i].acao, novo_g, h);
 			if (filho == NULL || !fila_inserir(&fila, filho)) {
@@ -194,9 +194,9 @@ static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resulta
 		}
 	}
 
-	//PASSO 4: para o cronômetro e libera a fila e os nós. O caminho já foi copiado
-	//para resultado->caminho, então pode liberar tudo.
-	//PASSO 5: se saiu do laço sem achar (fila vazia), achou continua 0 = sem solução.
+	// PASSO 4: para o cronômetro e libera a fila e os nós. O caminho já foi copiado
+	// para resultado->caminho, então pode liberar tudo.
+	// PASSO 5: se saiu do laço sem achar (fila vazia), achou continua 0 = sem solução.
 	metricas_parar(&resultado->metricas);
 	resultado->nos_criados = registro.quantidade_nos;
 	fila_liberar(&fila);
@@ -205,20 +205,20 @@ static inline int astar_executar(const Cenario *cenario, ResultadoBusca *resulta
 	return resultado->achou;
 }
 
-//Libera o caminho do resultado. Chamar sempre depois de usar o resultado
+// Libera o caminho do resultado. Chamar sempre depois de usar o resultado
 //(chamar duas vezes é seguro).
 static inline void astar_liberar_resultado(ResultadoBusca *resultado) {
 	if (resultado == NULL)
 		return;
 
-	free(resultado->caminho); //free(NULL) é permitido
+	free(resultado->caminho); // free(NULL) é permitido
 	resultado->caminho = NULL;
 	resultado->tamanho_caminho = 0;
 }
 
-//Imprime o caminho em duas formas: as posições e os movimentos.
-//Ex.: (1,0) -> (1,1) -> (2,1)
-//     DIREITA, BAIXO
+// Imprime o caminho em duas formas: as posições e os movimentos.
+// Ex.: (1,0) -> (1,1) -> (2,1)
+//      DIREITA, BAIXO
 static inline void astar_imprimir_caminho(const ResultadoBusca *resultado) {
 	if (resultado == NULL || !resultado->achou) {
 		printf("Nenhum caminho encontrado.\n");
@@ -233,7 +233,7 @@ static inline void astar_imprimir_caminho(const ResultadoBusca *resultado) {
 	}
 
 	printf("\nMovimentos:\n  ");
-	//Começa do 1 porque a posição 0 é a entrada (não veio de nenhum movimento).
+	// Começa do 1 porque a posição 0 é a entrada (não veio de nenhum movimento).
 	for (int i = 1; i < resultado->tamanho_caminho; i++) {
 		if (i > 1)
 			printf(", ");
@@ -242,20 +242,20 @@ static inline void astar_imprimir_caminho(const ResultadoBusca *resultado) {
 	printf("\n");
 }
 
-//Imprime o labirinto do cenário com o caminho marcado com '*'.
+// Imprime o labirinto do cenário com o caminho marcado com '*'.
 static inline void astar_imprimir_labirinto_caminho(const Cenario *cenario,
                                                     const ResultadoBusca *resultado) {
 	if (cenario == NULL)
 		return;
 
-	//PASSO 1: matriz com 1 nas células que fazem parte do caminho.
+	// PASSO 1: matriz com 1 nas células que fazem parte do caminho.
 	int no_caminho[LINHAS][COLUNAS] = {{0}};
 	if (resultado != NULL && resultado->achou) {
 		for (int i = 0; i < resultado->tamanho_caminho; i++)
 			no_caminho[resultado->caminho[i].estado.linha][resultado->caminho[i].estado.coluna] = 1;
 	}
 
-	//PASSO 2: a impressão do labirinto.h faz o resto (E e S do cenário).
+	// PASSO 2: a impressão do labirinto.h faz o resto (E e S do cenário).
 	imprimir_labirinto_cenario(cenario->entrada_l, cenario->entrada_c, cenario->saida_l,
 	                           cenario->saida_c, no_caminho);
 }

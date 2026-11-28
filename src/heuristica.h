@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  heuristica.h — Biblioteca (arquivo único): função heurística h(n)
+ *  heuristica.h — Biblioteca : função heurística h(n)
  * ============================================================================
  *
  *      Estima o custo de uma célula até a saída
