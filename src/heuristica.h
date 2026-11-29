@@ -79,7 +79,7 @@ static inline int heuristica_calcular(const Estado *atual, const Estado *saida, 
 	int distancia = distancia_manhattan(atual, saida);
 
 	//custo do terreno da saída (c_S). O último passo entra nela. Se a saída for inválida
-	//(parede), usa custo_minimo para nunca superestimar.
+	//(parede), usa custo_minimo para nunca superestimar(admissibilidade)
 	int custo_da_saida = custo(saida->linha, saida->coluna);
 	if (custo_da_saida < 0)
 		custo_da_saida = custo_minimo;
