@@ -46,7 +46,6 @@ static inline int heuristica_custo_minimo(void) {
 	return menor_custo;
 }
 
-//conta quantos passos separam duas células andando só na horizontal e na vertical, sem considerar paredes
 //distância de Manhattan entre dois estados: |distancia linhas| + |distancia colunas|.
 static inline int distancia_manhattan(const Estado *estado_a, const Estado *estado_b) {
 	if (estado_a == NULL || estado_b == NULL)
