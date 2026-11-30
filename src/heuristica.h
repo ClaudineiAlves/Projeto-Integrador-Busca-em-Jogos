@@ -53,7 +53,7 @@ static inline int distancia_manhattan(const Estado *estado_a, const Estado *esta
 
 	int diferenca_linhas = abs(
 	    estado_a->linha -
-	    estado_b->linha); // abs devolve como se fosse o módulo do número.
+	    estado_b->linha);
 	int diferenca_colunas = abs(estado_a->coluna - estado_b->coluna);
 	return diferenca_linhas + diferenca_colunas;
 }
