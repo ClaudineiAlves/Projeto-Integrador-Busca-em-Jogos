@@ -45,7 +45,13 @@ typedef struct {
 // ACAO — o movimento que levou de um nó ao nó seguinte.
 // Só são permitidos 4 movimentos (cima, baixo, direita, esquerda)
 // ACAO_NENHUMA é usada só no primeiro nó, pois nao vem de nenhum lugar
-typedef enum { ACAO_NENHUMA = 0, ACAO_CIMA, ACAO_BAIXO, ACAO_ESQUERDA, ACAO_DIREITA } Acao;
+typedef enum {
+	ACAO_NENHUMA = 0,
+	ACAO_CIMA,
+	ACAO_BAIXO,
+	ACAO_ESQUERDA,
+	ACAO_DIREITA
+} Acao;
 
 // NO é um "ponto de decisão" da busca. É o estado mais tudo o que o A* precisa saber sobre ele.
 typedef struct No {
