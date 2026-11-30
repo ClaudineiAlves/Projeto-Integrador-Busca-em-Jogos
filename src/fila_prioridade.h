@@ -35,27 +35,23 @@
 // Quantas posições a fila tem logo que é criada.
 #define FILA_CAPACIDADE_INICIAL 16
 
-// ITEM DA FILA: um nó + o número de chegada dele.
-// O número de chegada (1º nó inserido = 0, 2º = 1, ...) é usado só no
-// desempate final, para o resultado ser sempre o mesmo.
+//guarda o nó e a ordem em que ele entrou, para desempatar nós com o mesmo f e h
 typedef struct {
 	No *no;             // ponteiro para o nó (o nó em si é do registro, não da fila)
 	long ordem_chegada; // em que ordem este nó entrou na fila
 } ItemFila;
 
 typedef struct {
-	ItemFila *itens;    // vetor (alocado com malloc/realloc) onde fica o heap
+	ItemFila *itens;    // vetor (alocado com malloc) onde fica o heap
 	int quantidade;     // quantos itens estão na fila agora
 	int capacidade;     // quantos itens cabem no vetor antes de precisar aumentar
 	long proxima_ordem; // número de chegada que o próximo nó inserido vai receber
 } FilaPrioridade;
 
-/// IMPLEMENTAÇÃO----------------------------
-
-// FUNÇÕES INTERNAS (usadas só dentro deste arquivo)--------------------
+/// IMPLEMENTAÇÃO
 
 // Decide quem "vem antes" na fila: é aqui que o critério de desempate vive.
-// Devolve 1 se o item a deve sair ANTES do item b, e 0 caso contrário.
+// Devolve 1 se o item "a" deve sair ANTES do item "b", e 0 caso contrário.
 static inline int fila_item_vem_antes(const ItemFila *item_a, const ItemFila *item_b) {
 	// 1º critério: menor f(n) = g + h vem antes (regra do A*).
 	if (item_a->no->prioridade_f != item_b->no->prioridade_f)
@@ -70,14 +66,14 @@ static inline int fila_item_vem_antes(const ItemFila *item_a, const ItemFila *it
 }
 
 // Troca dois itens de lugar no vetor.
+//É a operação básica que o heap usa para reorganizar a fila e manter o menor f na posição 0
 static inline void fila_trocar(ItemFila *item_a, ItemFila *item_b) {
 	ItemFila guardado = *item_a; // PASSO 1: guarda o primeiro
 	*item_a = *item_b;           // PASSO 2: o segundo vai para o lugar do primeiro
 	*item_b = guardado;          // PASSO 3: o primeiro guardado vai para o lugar do segundo
 }
 
-// SOBE o item da "posicao" enquanto ele vier antes do pai.
-// Usada após inserir: o novo item entra no fim do vetor e "sobe" até o lugar certo.
+// Usada após inserir: O item novo entra no fim do vetor, que pode ser o lugar errado, e esta função o faz subir até a posição certa.
 static inline void fila_subir(FilaPrioridade *fila, int posicao) {
 	// Repete até chegar na raiz (posição 0), que não tem pai.
 	while (posicao > 0) {
@@ -93,10 +89,9 @@ static inline void fila_subir(FilaPrioridade *fila, int posicao) {
 	}
 }
 
-// DESCE o item da "posicao" enquanto algum filho vier antes dele.
-// Usada após remover: o último item vai para a raiz e "desce" até o lugar certo.
+// Usada após remover: É a função oposta à fila_subir, lá o item novo sobe, aqui o item que foi colocado no topo desce até o lugar certo.
 static inline void fila_descer(FilaPrioridade *fila, int posicao) {
-	for (;;) {
+	for (;;) { //repete infinitamente até o break parar ele
 		int filho_esquerdo = 2 * posicao + 1; // fórmula dos filhos no heap
 		int filho_direito = 2 * posicao + 2;
 		int quem_vem_antes = posicao; // começa supondo que o próprio item é o melhor
@@ -121,10 +116,9 @@ static inline void fila_descer(FilaPrioridade *fila, int posicao) {
 	}
 }
 
-// FUNÇÕES PÚBLICAS (as que o astar.h usa)-----------------------------
+// FUNÇÕES PÚBLICAS (as que o astar.h usa)
 
 // Prepara uma fila vazia. Chamar UMA vez antes de usar.
-// Exemplo: FilaPrioridade fila;  fila_iniciar(&fila);
 // Devolve 1 se deu certo, 0 se faltou memória.
 static inline int fila_iniciar(FilaPrioridade *fila) {
 	if (fila == NULL)
@@ -162,12 +156,12 @@ static inline int fila_tamanho(const FilaPrioridade *fila) {
 }
 
 // Coloca um nó na fila, no lugar certo pela ordem de prioridade.
-// Devolve 1 se deu certo, 0 se faltou memória (ou parâmetro inválido).
+// Devolve 1 se deu certo, 0 se faltou memória.
 static inline int fila_inserir(FilaPrioridade *fila, No *no) {
 	if (fila == NULL || no == NULL || fila->itens == NULL)
 		return 0;
 
-	// PASSO 1: se o vetor está cheio, dobra a capacidade.
+	//se o vetor está cheio, dobra a capacidade.
 	if (fila->quantidade == fila->capacidade) {
 		int nova_capacidade = fila->capacidade * 2;
 
@@ -181,20 +175,20 @@ static inline int fila_inserir(FilaPrioridade *fila, No *no) {
 		fila->capacidade = nova_capacidade;
 	}
 
-	// PASSO 2: coloca o novo item na primeira posição livre (o fim do heap).
+	//coloca o novo item na primeira posição livre.
 	int posicao_nova = fila->quantidade;
 	fila->itens[posicao_nova].no = no;
 	fila->itens[posicao_nova].ordem_chegada = fila->proxima_ordem;
 	fila->proxima_ordem++; // o próximo a chegar terá número maior
 	fila->quantidade++;
 
-	// PASSO 3: faz o item subir até o lugar certo do heap.
+	//faz o item subir até o lugar certo do heap.
 	fila_subir(fila, posicao_nova);
 	return 1;
 }
 
-// Tira da fila e devolve o nó de MENOR f (com o desempate documentado acima).
-// Devolve NULL se a fila está vazia. O nó continua existindo (é do registro).
+// Tira da fila e devolve o nó de MENOR f.
+// Devolve NULL se a fila está vazia.
 static inline No *fila_remover_menor(FilaPrioridade *fila) {
 	// PASSO 1: se não há nada, não há o que remover.
 	if (fila_vazia(fila))
@@ -215,22 +209,20 @@ static inline No *fila_remover_menor(FilaPrioridade *fila) {
 }
 
 // Libera a memória do vetor interno da fila.
-// ATENÇÃO: NÃO libera os nós! Eles pertencem ao registro (registro_liberar).
+// NÃO libera os nós! Eles pertencem ao registro (registro_liberar).
 static inline void fila_liberar(FilaPrioridade *fila) {
 	if (fila == NULL)
 		return;
 
-	free(fila->itens); // free(NULL) é permitido, então chamar duas vezes é seguro
+	free(fila->itens);
 	fila->itens = NULL;
 	fila->quantidade = 0;
 	fila->capacidade = 0;
 	fila->proxima_ordem = 0;
 }
 
-/// TESTE ISOLADO----------------------------
+/// TESTE ISOLADO
 // Teste da fila com valores conhecidos, SEM depender do A*.
-// Para rodar, chame fila_teste_isolado() no main (por exemplo, numa opção do
-// menu ou no início do programa). Se não for chamada, não faz nada.
 
 // Confere uma condição do teste: imprime [ok] ou [FALHOU] e conta as falhas.
 static inline void fila_teste_conferir(int *falhas, int condicao, const char *descricao) {
