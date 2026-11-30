@@ -45,7 +45,7 @@ typedef struct {
 // ACAO — o movimento que levou de um nó ao nó seguinte.
 // Só são permitidos 4 movimentos (cima, baixo, direita, esquerda)
 // ACAO_NENHUMA é usada só no primeiro nó, pois nao vem de nenhum lugar
-typedef enum {
+typedef enum { //cria uma lista de constantes
 	ACAO_NENHUMA = 0,
 	ACAO_CIMA,
 	ACAO_BAIXO,
