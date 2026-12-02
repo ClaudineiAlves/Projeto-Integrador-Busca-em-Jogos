@@ -91,6 +91,7 @@ static inline Estado estado_criar(int linha, int coluna) {
 }
 
 // Copia o conteúdo de "origem" para "destino".
+// copiar um estado é fazer o destino ficar com os mesmos valores da origem
 static inline void estado_copiar(Estado *destino, const Estado *origem) {
 	// Proteção: se algum ponteiro for NULL, não faz nada (evita travar).
 	if (destino == NULL || origem == NULL)
