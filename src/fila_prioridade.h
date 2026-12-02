@@ -67,6 +67,7 @@ static inline int fila_item_vem_antes(const ItemFila *item_a, const ItemFila *it
 
 // Troca dois itens de lugar no vetor.
 //É a operação básica que o heap usa para reorganizar a fila e manter o menor f na posição 0
+//quem decide quem é maior que o outro é a função de cima
 static inline void fila_trocar(ItemFila *item_a, ItemFila *item_b) {
 	ItemFila guardado = *item_a; // PASSO 1: guarda o primeiro
 	*item_a = *item_b;           // PASSO 2: o segundo vai para o lugar do primeiro
