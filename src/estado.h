@@ -90,17 +90,6 @@ static inline Estado estado_criar(int linha, int coluna) {
 	return novo_estado;
 }
 
-// Copia o conteúdo de "origem" para "destino".
-// copiar um estado é fazer o destino ficar com os mesmos valores da origem
-static inline void estado_copiar(Estado *destino, const Estado *origem) {
-	// Proteção: se algum ponteiro for NULL, não faz nada (evita travar).
-	if (destino == NULL || origem == NULL)
-		return;
-
-	destino->linha = origem->linha;
-	destino->coluna = origem->coluna;
-}
-
 // Compara dois estados. Devolve 1 se forem a MESMA célula, 0 se forem diferentes.
 static inline int estado_igual(const Estado *estado_a, const Estado *estado_b) {
 	// Proteção contra ponteiro NULL.
